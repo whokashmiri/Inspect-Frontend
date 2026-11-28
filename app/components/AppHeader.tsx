@@ -1,5 +1,5 @@
 import React, { memo, useCallback, useMemo, useState } from "react";
-import version from "../../version.json";
+import * as Application from "expo-application";
 import {
   View,
   Text,
@@ -18,6 +18,7 @@ import { Ionicons } from "@expo/vector-icons";
 import i18n from "../i18n/i18n";
 import * as Updates from "expo-updates";
 import { useTranslation } from "react-i18next";
+import { useRouter } from "expo-router";
 import { saveLanguagePreference } from "../offline/authStorage";
 import { useConnectivity } from "../components/connectivity/ConnectivityContext";
 
@@ -126,6 +127,7 @@ function AppHeaderComponent({
   const closeMenu = useCallback(() => setMenuVisible(false), []);
 
   const [profileVisible, setProfileVisible] = useState(false);
+  const router = useRouter();
   const [loggingOut, setLoggingOut] = useState(false);
 
   const [editingProfile, setEditingProfile] = useState(false);
@@ -366,7 +368,9 @@ function AppHeaderComponent({
             {/* <Text style={styles.companySub}>{t("companyPage.header")}</Text> */}
           </View>
 
-          <Text style={styles.version}>{version.build}</Text>
+          <Text style={styles.version}>
+            v{Application.nativeApplicationVersion} ({Application.nativeBuildVersion})
+          </Text>
         </View>
 
         {isAuthenticated ? (
@@ -661,6 +665,18 @@ function AppHeaderComponent({
                 )}
               </TouchableOpacity>
             ) : null}
+
+            <TouchableOpacity
+              style={styles.deleteAccountLink}
+              onPress={() => {
+                setProfileVisible(false);
+                router.push("/delete-account");
+              }}
+            >
+              <Text style={styles.deleteAccountText}>
+                {t("auth.deleteAccount")}
+              </Text>
+            </TouchableOpacity>
           </Pressable>
         </Pressable>
       </Modal>
@@ -984,6 +1000,16 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
 
+  deleteAccountLink: {
+    alignSelf: "center",
+    marginTop: 14,
+    padding: 4,
+  },
+  deleteAccountText: {
+    fontSize: 13,
+    color: "#B3261E",
+    textDecorationLine: "underline",
+  },
   logoutButton: {
     backgroundColor: ACC,
     borderRadius: 14,
