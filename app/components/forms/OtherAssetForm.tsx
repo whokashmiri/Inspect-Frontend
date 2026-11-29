@@ -1327,51 +1327,6 @@ export default function OtherAssetForm({
         </TouchableWithoutFeedback>
       </Modal>
 
-      {/* <Modal
-        visible={Boolean(selectedImageUri)}
-        transparent={false}
-        animationType="fade"
-        statusBarTranslucent
-        onRequestClose={() => setSelectedImageUri(null)}
-      >
-        <View
-          style={{
-            flex: 1,
-            backgroundColor: "#000000",
-            justifyContent: "center",
-            alignItems: "center",
-          }}
-        >
-          {selectedImageUri && (
-            <Image
-              source={{ uri: selectedImageUri }}
-              style={{
-                width: "100%",
-                height: "100%",
-              }}
-              resizeMode="contain"
-            />
-          )}
-
-          <TouchableOpacity
-            style={{
-              position: "absolute",
-              top: 50,
-              right: 20,
-              width: 42,
-              height: 42,
-              borderRadius: 21,
-              backgroundColor: "rgba(0, 0, 0, 0.65)",
-              justifyContent: "center",
-              alignItems: "center",
-            }}
-            onPress={() => setSelectedImageUri(null)}
-            activeOpacity={0.85}
-          >
-            <Ionicons name="close" size={28} color="#ffffff" />
-          </TouchableOpacity>
-        </View>
-      </Modal> */}
 
       <Modal
         visible={Boolean(selectedImageUri)}

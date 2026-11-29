@@ -51,3 +51,10 @@ yarn-error.*
 
 # IMPORTANT: Include the native Android project
 !/android/
+# Local Android build output (regenerated on EAS, very large)
+/android/build/
+/android/app/build/
+/android/.gradle/
+/android/app/.cxx/
+/android/.kotlin/
+/android/local.properties

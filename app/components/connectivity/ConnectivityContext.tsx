@@ -24,15 +24,6 @@ import { getPendingCount, syncQueue } from "../../offline";
 
 const STORAGE_KEY = "manual_offline_mode";
 
-/*
- * Stores one selected work mode for every project.
- *
- * Example:
- * {
- *   "project-id-1": "online",
- *   "project-id-2": "offline"
- * }
- */
 const PROJECT_WORK_MODES_KEY = "project_work_modes";
 
 export type ProjectWorkMode = "online" | "offline";
@@ -41,11 +32,7 @@ export async function clearConnectivityStorage(): Promise<void> {
   try {
     await AsyncStorage.removeMany([STORAGE_KEY, PROJECT_WORK_MODES_KEY]);
 
-    /*
-     * Also reset the runtime singleton,
-     * otherwise the app can remain in manual
-     * offline mode until restart.
-     */
+   
     setRuntimeManualOfflineMode(false);
 
     console.log("✅ Connectivity settings cleared");
@@ -71,25 +58,16 @@ type ConnectivityContextValue = {
   refreshPendingCount: () => Promise<number>;
   syncNow: () => Promise<void>;
 
-  /*
-   * Returns the saved choice for a project.
-   * Returns null when the user has not chosen yet.
-   */
+ 
   getProjectWorkMode: (projectId: string) => ProjectWorkMode | null;
 
-  /*
-   * Saves the choice and changes the app's
-   * current online/offline mode.
-   */
+
   setProjectWorkMode: (
     projectId: string,
     mode: ProjectWorkMode,
   ) => Promise<void>;
 
-  /*
-   * Optional helper if you later want the app
-   * to ask again for a project.
-   */
+
   clearProjectWorkMode: (projectId: string) => Promise<void>;
 };
 
@@ -118,10 +96,7 @@ export function ConnectivityProvider({ children }: PropsWithChildren) {
     {},
   );
 
-  /*
-   * A ref gives us the latest value immediately,
-   * without waiting for a React render.
-   */
+
   const projectWorkModesRef = useRef<ProjectWorkModeMap>({});
 
   const syncRunningRef = useRef(false);
@@ -191,10 +166,7 @@ export function ConnectivityProvider({ children }: PropsWithChildren) {
 
   const setManualOffline = useCallback(
     async (offline: boolean): Promise<void> => {
-      /*
-       * Update runtime state immediately so API
-       * calls are blocked without waiting for storage.
-       */
+
       setRuntimeManualOfflineMode(offline);
       setManualOfflineState(offline);
 
@@ -207,9 +179,7 @@ export function ConnectivityProvider({ children }: PropsWithChildren) {
       await refreshPendingCount();
 
       if (!offline) {
-        /*
-         * Returning online starts synchronization.
-         */
+
         await syncNow();
       }
     },
@@ -238,9 +208,7 @@ export function ConnectivityProvider({ children }: PropsWithChildren) {
         [projectId]: mode,
       };
 
-      /*
-       * Update immediately before awaiting storage.
-       */
+
       projectWorkModesRef.current = nextModes;
 
       if (mountedRef.current) {
@@ -256,9 +224,7 @@ export function ConnectivityProvider({ children }: PropsWithChildren) {
         console.warn("Could not save project work mode:", error);
       }
 
-      /*
-       * Apply the selected work mode.
-       */
+
       await setManualOffline(mode === "offline");
     },
     [setManualOffline],

@@ -371,6 +371,15 @@ export default function SignupScreen() {
           >
             <Text style={styles.loginText}>Already have an account? Login</Text>
           </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.loginLink}
+            onPress={() => router.push("/privacy-policy")}
+          >
+            <Text style={[styles.loginText, { textDecorationLine: "underline" }]}>
+              Privacy Policy
+            </Text>
+          </TouchableOpacity>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

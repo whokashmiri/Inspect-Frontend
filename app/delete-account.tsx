@@ -1,7 +1,5 @@
 // app/delete-account.tsx
-// Public route (outside the (auth)/(app) groups): anyone can request account
-// deletion with phone + password. Only the user's personal data is removed;
-// company projects/assets/media are kept.
+
 
 import React, { useState } from "react";
 import {

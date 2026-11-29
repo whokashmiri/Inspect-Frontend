@@ -1936,9 +1936,7 @@ export default function FolderAndAssetScreen({ route }: Props) {
 
       await refreshPendingCount();
 
-      // =========================================================
-      // OFFLINE UPDATE
-      // =========================================================
+
       if ("offline" in result) {
         const existingOfflineAsset = downloadedOffline
           ? ((await getOfflineAssetById(targetAsset.id)) ?? targetAsset)
@@ -2001,10 +1999,6 @@ export default function FolderAndAssetScreen({ route }: Props) {
 
           isPresent: draft.isPresent ?? existingOfflineAsset.isPresent,
 
-          /*
-           * Critical:
-           * updated asset becomes newest.
-           */
           updatedAt: new Date().toISOString(),
 
           images: allImages,
@@ -2012,27 +2006,19 @@ export default function FolderAndAssetScreen({ route }: Props) {
           voiceNotes: allVoiceNotes,
         };
 
-        /*
-         * Move edited asset to TOP immediately.
-         */
+
         setAssets((prev) => [
           updatedOfflineAsset,
 
           ...prev.filter((asset) => asset.id !== targetAsset.id),
         ]);
 
-        /*
-         * Persist the same ordering timestamp
-         * into offline SQLite.
-         */
+
         if (downloadedOffline) {
           await upsertOfflineAsset(updatedOfflineAsset);
         }
 
-        /*
-         * Finalize Recent if this update came
-         * through AssetGallery selection.
-         */
+
         if (context?.recentKey) {
           await finalizeRecentAsset({
             projectId,
@@ -2048,36 +2034,18 @@ export default function FolderAndAssetScreen({ route }: Props) {
 
         showSnackbar(result.message, "info");
 
-        /*
-         * IMPORTANT:
-         * Do not call loadContents() here.
-         *
-         * We already have the correct local
-         * object at the top of the list.
-         */
+
         return;
       }
-
-      // =========================================================
-      // ONLINE UPDATE
-      // =========================================================
 
       const updatedOnlineAsset: AssetItem = {
         ...result.asset,
 
-        /*
-         * Normally backend/Mongoose timestamps
-         * should provide updatedAt.
-         *
-         * Fallback protects immediate UI ordering
-         * if the response temporarily lacks it.
-         */
+
         updatedAt: result.asset.updatedAt || new Date().toISOString(),
       };
 
-      /*
-       * Move edited ONLINE asset to TOP immediately.
-       */
+
       setAssets((prev) => [
         updatedOnlineAsset,
 
@@ -2087,18 +2055,12 @@ export default function FolderAndAssetScreen({ route }: Props) {
         ),
       ]);
 
-      /*
-       * If this project is downloaded,
-       * keep the offline snapshot identical
-       * to the server response.
-       */
+
       if (downloadedOffline) {
         await upsertOfflineAsset(updatedOnlineAsset);
       }
 
-      /*
-       * Same Recent behavior.
-       */
+
       if (context?.recentKey) {
         await finalizeRecentAsset({
           projectId,
@@ -2114,16 +2076,7 @@ export default function FolderAndAssetScreen({ route }: Props) {
 
       showSnackbar(t("folderAssetScreen.snackbar.assetUpdated"), "success");
 
-      /*
-       * You can reload online contents.
-       *
-       * BUT backend listContents MUST return:
-       *
-       * updatedAt DESC
-       *
-       * otherwise this reload will undo
-       * the UI ordering.
-       */
+
       await loadContents(currentFolderId, {
         showSkeleton: true,
       });
@@ -2298,9 +2251,6 @@ export default function FolderAndAssetScreen({ route }: Props) {
         return;
       }
 
-      // -------------------------------------------------
-      // Prepare NEXT asset exactly like openEditAsset()
-      // -------------------------------------------------
 
       const nextDraft = mapAssetToDraft(nextAsset);
 
@@ -2329,9 +2279,6 @@ export default function FolderAndAssetScreen({ route }: Props) {
 
       setAutoOpenCameraForEdit(false);
 
-      // -------------------------------------------------
-      // Save PREVIOUS asset in background
-      // -------------------------------------------------
 
       setPendingAssetSaveCount((count) => count + 1);
 

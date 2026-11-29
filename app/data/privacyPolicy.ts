@@ -1,6 +1,4 @@
 // app/data/privacyPolicy.ts
-// Privacy policy content shown on the public /privacy-policy screen.
-// Keep in sync with Inspect-Backend/src/presentation/public/privacy-policy.html
 
 export const PRIVACY_CONTACT_EMAIL = "info@sparkvision.sa";
 export const PRIVACY_LAST_UPDATED = "2026-11-26";

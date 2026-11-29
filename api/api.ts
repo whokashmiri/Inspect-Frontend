@@ -266,6 +266,13 @@ export const authApi = {
       },
     ),
 
+  deleteAccount: (payload: { phone: string; password: string }) =>
+    request<{ success: boolean; message: string }>("/auth/delete-account", {
+      method: "POST",
+      body: payload,
+      auth: false,
+    }),
+
   completeProfile: (payload: { name: string; serviceCities: string[] }) =>
     request<User>("/auth/me/profile", {
       method: "PUT",

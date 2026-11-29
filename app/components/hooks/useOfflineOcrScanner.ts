@@ -1,6 +1,5 @@
 import { useState } from "react";
-// Example package:
-// import TextRecognition from "@jd/react-native-text-recognition";
+
 import { buildResultsFromRawText, dedupeResults } from "../utils/scanParsers";
 import { ExtractedScanResult, ScanToggles } from "../utils/scanTypes";
 
@@ -8,11 +7,8 @@ type Params = {
   toggles: ScanToggles;
 };
 
-// Replace this with your real OCR package call.
 async function recognizeTextFromImage(uri: string): Promise<string> {
-  // Example:
-  // const blocks = await TextRecognition.recognize(uri);
-  // return Array.isArray(blocks) ? blocks.join("\n") : "";
+
 
   return "";
 }

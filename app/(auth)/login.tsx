@@ -190,6 +190,20 @@ export default function LoginScreen() {
               <Text style={styles.btnText}>{t("login.signIn")}</Text>
             )}
           </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.privacyWrap}
+            onPress={() => router.push("/privacy-policy")}
+          >
+            <Text style={styles.privacyText}>{t("auth.privacyPolicy")}</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.privacyWrap}
+            onPress={() => router.push("/delete-account")}
+          >
+            <Text style={styles.privacyText}>{t("auth.deleteAccount")}</Text>
+          </TouchableOpacity>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -323,6 +337,8 @@ const styles = StyleSheet.create({
   },
   footerText: { fontSize: 14, color: MUTED },
   footerLink: { fontSize: 14, color: ACC, fontWeight: "600" },
+  privacyWrap: { alignSelf: "center", marginTop: 12, padding: 4 },
+  privacyText: { fontSize: 13, color: MUTED, textDecorationLine: "underline" },
 
   forgotBox: {
     backgroundColor: "#F8F9FC",

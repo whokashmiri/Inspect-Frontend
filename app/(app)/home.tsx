@@ -66,9 +66,9 @@ export default function HomeScreen() {
           </Text>
         </Pressable>
 
-        <Text style={styles.message}>
+        {/* <Text style={styles.message}>
           We’ll keep this space clean until new features arrive.
-        </Text>
+        </Text> */}
       </View>
     </View>
   );

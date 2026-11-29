@@ -7,7 +7,9 @@
     },
     "auth": {
     "dontHaveAccount": "Don't have an account?",
-    "createOne": "Create One"
+    "createOne": "Create One",
+    "privacyPolicy": "Privacy Policy",
+    "deleteAccount": "Delete account"
   },
   "projectPage": {
     "title": "Your Company",
@@ -584,7 +586,26 @@
 
 
 
+,
+  "deleteAccount": {
+    "title": "Delete account",
+    "intro": "Delete your ValueTech account. Confirm with the phone number and password you use to sign in. Deletion is immediate and cannot be undone.",
+    "deletedTitle": "What will be deleted",
+    "d1": "Your personal details: phone number, name, username and service cities.",
+    "d2": "Your password and all active sign-in sessions. You will no longer be able to log in.",
+    "d3": "Your phone number is released, so you can register again later as a new account.",
+    "keptTitle": "What will be kept",
+    "k1": "Projects, folders, assets, photos, videos and inspection records you created for a company. These belong to the company and stay available to it.",
+    "k2": "Those records will no longer show your name; they will appear as created by \"Deleted user\".",
+    "phone": "Phone number",
+    "password": "Password",
+    "confirm": "I understand my account will be permanently deleted and this cannot be undone.",
+    "submit": "Delete my account",
+    "cancel": "Cancel",
+    "confirmTitle": "Delete account?",
+    "confirmMessage": "This will permanently delete your account. This cannot be undone.",
+    "doneTitle": "Account deleted",
+    "doneMessage": "Your account has been deleted.",
+    "failedTitle": "Could not delete account"
+  }
 }
-
-
-
