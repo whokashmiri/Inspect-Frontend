@@ -518,20 +518,14 @@ export default function AssetCameraModal({
     try {
       const media = [{ ...photo, mediaType: "photo" }];
 
-      // onDone (the wizard's handler) is responsible for closing the
-      // camera itself once it's done processing — it flips `cameraOpen`
-      // to false in its own finally block regardless of success/failure.
-      // We deliberately don't call onClose() here too, so there's only
-      // one place deciding when the modal actually closes.
+
       await Promise.resolve(onDone(media));
 
       setPhotos([]);
       setVideos([]);
     } catch (error) {
       console.log("[CAMERA] single-capture done failed:", error);
-      // If onDone throws before it gets to its own finally/close logic,
-      // fall back to closing here so the user isn't stuck looking at
-      // the camera with no way out.
+ 
       onClose();
     } finally {
       setIsCompleting(false);
@@ -580,8 +574,7 @@ export default function AssetCameraModal({
         return;
       }
 
-      // photos mode: single-image slots get one photo and auto-finish;
-      // multi-image slots (e.g. "other") allow multi-select, mixed photo + video
+
       const result = await launchImageLibrary({
         mediaType:
           mode === "video" ? "video" : singleCapture ? "photo" : "mixed",
@@ -760,8 +753,7 @@ export default function AssetCameraModal({
           return;
         }
 
-        // The permission hook will update, which remounts Camera with audio
-        // enabled. Recording starts only after that session initializes.
+
         return;
       }
 
