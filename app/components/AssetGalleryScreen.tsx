@@ -863,12 +863,7 @@ export default function AssetGalleryScreen({
   const filteredRecentAssets = useMemo(() => {
     const query = normalizeText(searchQuery);
 
-    /*
-     * Defensive UI rule:
-     *
-     * Recent is never rendered unless it is
-     * saved and has a valid MAIN image.
-     */
+
     const validRecent = recentAssets.filter(
       (item) => item.status === "saved" && !!getRecentAssetMainImageUrl(item),
     );
@@ -1631,20 +1626,9 @@ export default function AssetGalleryScreen({
     try {
       setCreatingTaxonomy(true);
 
-      // -------------------------------------------------------
-      // RECENT -> SUGGESTED
-      // -------------------------------------------------------
 
       if (assetEditorMode === "recent" && editingRecentAsset) {
-        /*
-         * Recent category/type stay fixed.
-         *
-         * Editing Recent means:
-         * create/select a taxonomy Name
-         * and move selection to Suggested.
-         *
-         * We DO NOT select Recent.
-         */
+
 
         const type = types.find(
           (item) => item.id === editingRecentAsset.typeId,
@@ -1673,9 +1657,6 @@ export default function AssetGalleryScreen({
           prev.includes(name.id) ? prev : [name.id, ...prev].slice(0, 10),
         );
 
-        /*
-         * Make sure Suggested is visible.
-         */
         setSuggestedExpanded(true);
 
         setEditingRecentAsset(null);
@@ -1684,10 +1665,6 @@ export default function AssetGalleryScreen({
 
         return;
       }
-
-      // -------------------------------------------------------
-      // NORMAL ADD ASSET
-      // -------------------------------------------------------
 
       const category = await createCategoryValue(categoryLabel);
 
@@ -1878,10 +1855,6 @@ export default function AssetGalleryScreen({
       name: item.label,
     };
 
-    /*
-     * No project means we cannot scope
-     * Recent correctly.
-     */
     if (!projectId) {
       finishWithAsset(picked);
 
@@ -1924,12 +1897,6 @@ export default function AssetGalleryScreen({
       return;
     }
 
-    /*
-     * First use:
-     *
-     * create temporary row immediately.
-     * It intentionally has NO image yet.
-     */
     const pending = createPendingRecentAsset({
       projectId,
 
@@ -1946,13 +1913,7 @@ export default function AssetGalleryScreen({
       name: item.label,
     });
 
-    /*
-     * Pending is workflow state only.
-     *
-     * Do not display it in Recent until
-     * the asset itself has successfully saved
-     * with a valid MAIN image.
-     */
+
     finishWithAsset({
       ...picked,
       recentKey: pending.recentKey,
