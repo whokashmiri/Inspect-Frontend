@@ -365,7 +365,7 @@ function AppHeaderComponent({
 
           <View>
             <Text style={styles.companyName}>{title}</Text>
-            {/* <Text style={styles.companySub}>{t("companyPage.header")}</Text> */}
+          
           </View>
 
           <Text style={styles.version}>
