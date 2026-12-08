@@ -49,6 +49,7 @@ export interface AssetImagesInput {
   odometer: AssetMediaInput | null;
   brand: AssetMediaInput | null;
   other: AssetMediaInput[];
+  quick?: AssetMediaInput[];
 }
 
 interface JsonRequestOptions {
@@ -1603,6 +1604,7 @@ export interface StructuredAssetImages {
   odometer: AssetImageItem | null;
   brand: AssetImageItem | null;
   other: AssetImageItem[];
+  quick?: AssetImageItem[];
 }
 
 export interface AssetVoiceNoteItem {
@@ -1657,6 +1659,8 @@ export interface AssetItem {
 
   // Main category
   assetType: "vehicle" | "other";
+
+  inspectionType?: "quick" | "detailed";
 
  normalizedData: Record<string, any>;
 
@@ -1874,6 +1878,7 @@ const createEmptyAssetImages = (): AssetImagesInput => ({
   odometer: null,
   brand: null,
   other: [],
+  quick: [],
 });
 
 const normalizeAssetImagesInput = (
@@ -1895,6 +1900,7 @@ const normalizeAssetImagesInput = (
     odometer: images.odometer || null,
     brand: images.brand || null,
     other: Array.isArray(images.other) ? images.other.filter(Boolean) : [],
+    quick: Array.isArray(images.quick) ? images.quick.filter(Boolean) : [],
   };
 };
 
@@ -1970,16 +1976,25 @@ const resolveStructuredAssetImages = async (
     ),
   );
 
-  const resolvedOther: Array<AssetMediaInput | null> = [];
+  const uploadMediaList = async (items: AssetMediaInput[] = []) => {
+    const resolved: Array<AssetMediaInput | null> = [];
 
-  for (let index = 0; index < normalized.other.length; index += 3) {
-    const batch = normalized.other.slice(index, index + 3);
-    const uploadedBatch = await Promise.all(
-      batch.map((media) => uploadOneAssetMedia(media, projectId)),
+    for (let index = 0; index < items.length; index += 3) {
+      const batch = items.slice(index, index + 3);
+      const uploadedBatch = await Promise.all(
+        batch.map((media) => uploadOneAssetMedia(media, projectId)),
+      );
+
+      resolved.push(...uploadedBatch);
+    }
+
+    return resolved.filter((media): media is AssetMediaInput =>
+      Boolean(media),
     );
+  };
 
-    resolvedOther.push(...uploadedBatch);
-  }
+  const resolvedOther = await uploadMediaList(normalized.other);
+  const resolvedQuick = await uploadMediaList(normalized.quick || []);
 
   const result = createEmptyAssetImages();
 
@@ -1987,9 +2002,8 @@ const resolveStructuredAssetImages = async (
     result[slot] = media;
   });
 
-  result.other = resolvedOther.filter((media): media is AssetMediaInput =>
-    Boolean(media),
-  );
+  result.other = resolvedOther;
+  result.quick = resolvedQuick;
 
   return result;
 };
@@ -2097,6 +2111,7 @@ newAssetLocation?: string | null;
 
     condition?: string | null;
     assetType?: "vehicle" | "other" | "Vehicle" | "Other";
+    inspectionType?: "quick" | "detailed";
 
     brand?: string | null;
     model?: string | null;
@@ -2172,6 +2187,8 @@ nameId: payload.nameId?.trim() || null,
 
           condition: normalizeCondition(payload.condition),
           assetType: normalizeAssetType(payload.assetType) ?? "other",
+          inspectionType:
+            payload.inspectionType === "quick" ? "quick" : "detailed",
 
           normalizedData,
 
@@ -2282,6 +2299,7 @@ newAssetLocation?: string | null;
 
     condition?: string | null;
     assetType?: "vehicle" | "other" | "Vehicle" | "Other";
+    inspectionType?: "quick" | "detailed";
 
     brand?: string | null;
     model?: string | null;
@@ -2370,6 +2388,7 @@ nameId: payload.nameId,
 
         condition: normalizeCondition(payload.condition),
         assetType: normalizeAssetType(payload.assetType),
+        inspectionType: payload.inspectionType,
 
         normalizedData,
 

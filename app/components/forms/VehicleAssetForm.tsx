@@ -282,16 +282,38 @@ export default function VehicleAssetForm({
   };
 
   const removeOtherImage = (index: number) => {
-    setDraft((prev) => ({
-      ...prev,
-      images: {
-        ...prev.images,
-        other: prev.images.other.filter((_, itemIndex) => itemIndex !== index),
-      },
-    }));
+    // "Other photos" list = images.other followed by images.quick
+    setDraft((prev) => {
+      const other = prev.images.other || [];
+
+      if (index < other.length) {
+        return {
+          ...prev,
+          images: {
+            ...prev.images,
+            other: other.filter((_, itemIndex) => itemIndex !== index),
+          },
+        };
+      }
+
+      const quickIndex = index - other.length;
+
+      return {
+        ...prev,
+        images: {
+          ...prev.images,
+          quick: (prev.images.quick || []).filter(
+            (_, itemIndex) => itemIndex !== quickIndex,
+          ),
+        },
+      };
+    });
   };
 
-  const otherPhotos = draft.images.other || [];
+  const otherPhotos = [
+    ...(draft.images.other || []),
+    ...(draft.images.quick || []),
+  ];
 
   const vehicleImageCount =
     Number(Boolean(draft.images.plate)) +

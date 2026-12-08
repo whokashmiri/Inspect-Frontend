@@ -47,6 +47,7 @@ type AssetImagesInput = {
   odometer?: AssetMediaInput | null;
   brand?: AssetMediaInput | null;
   other?: AssetMediaInput[];
+  quick?: AssetMediaInput[];
 };
 
 
@@ -147,6 +148,12 @@ function flattenAssetImages(
   result.push(
     ...normalizeOtherImages(
       images.other,
+    ),
+  );
+
+  result.push(
+    ...normalizeOtherImages(
+      images.quick,
     ),
   );
 
@@ -282,6 +289,7 @@ async function persistStructuredImages(
       odometer: null,
       brand: null,
       other: [],
+      quick: [],
     };
   }
 
@@ -308,6 +316,7 @@ async function persistStructuredImages(
       odometer: null,
       brand: null,
       other: persisted,
+      quick: [],
     };
   }
 
@@ -324,6 +333,7 @@ async function persistStructuredImages(
     odometer,
     brand,
     other,
+    quick,
   ] = await Promise.all([
     persistOptionalImage(
       images.main,
@@ -354,6 +364,16 @@ async function persistStructuredImages(
         ),
       ),
     ),
+
+    Promise.all(
+      normalizeOtherImages(
+        images.quick,
+      ).map((file) =>
+        persistOfflineFile(
+          file,
+        ),
+      ),
+    ),
   ]);
 
   return {
@@ -363,6 +383,7 @@ async function persistStructuredImages(
     odometer,
     brand,
     other,
+    quick,
   };
 }
 

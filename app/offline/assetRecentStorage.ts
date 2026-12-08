@@ -12,6 +12,7 @@ export type RecentAssetImages = {
   odometer?: AssetImageItem | null;
   brand?: AssetImageItem | null;
   other?: AssetImageItem[];
+  quick?: AssetImageItem[];
 };
 
 export type RecentAssetEntry = {

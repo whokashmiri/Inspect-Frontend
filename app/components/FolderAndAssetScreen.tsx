@@ -248,6 +248,7 @@ export default function FolderAndAssetScreen({ route }: Props) {
     odometer: any | null;
     brand: any | null;
     other: any[];
+    quick: any[];
   };
 
   const createEmptyAssetImages = (): StructuredAssetImages => ({
@@ -257,6 +258,7 @@ export default function FolderAndAssetScreen({ route }: Props) {
     odometer: null,
     brand: null,
     other: [],
+    quick: [],
   });
 
   const flattenAssetImages = (images: any): any[] => {
@@ -275,6 +277,7 @@ export default function FolderAndAssetScreen({ route }: Props) {
       images.odometer,
       images.brand,
       ...(Array.isArray(images.other) ? images.other : []),
+      ...(Array.isArray(images.quick) ? images.quick : []),
     ].filter(Boolean);
   };
 
@@ -1447,6 +1450,7 @@ export default function FolderAndAssetScreen({ route }: Props) {
       odometer: normalizeLocalMediaItem(images.odometer, 2),
       brand: normalizeLocalMediaItem(images.brand, 3),
       other: normalizeLocalMedia(images.other),
+      quick: normalizeLocalMedia(images.quick),
     };
   };
 
@@ -1503,6 +1507,10 @@ export default function FolderAndAssetScreen({ route }: Props) {
       condition: normalizeConditionValue(draft.condition),
 
       assetType: normalizedAssetType,
+      inspectionType:
+        ((draft as any).inspectionType === "quick" ? "quick" : "detailed") as
+          | "quick"
+          | "detailed",
 
       brand: isVehicle ? draft.brand || null : null,
       model: isVehicle ? draft.model || null : null,
@@ -1605,6 +1613,10 @@ export default function FolderAndAssetScreen({ route }: Props) {
         condition,
         code: draft.code || null,
         assetType: normalizedAssetType,
+        inspectionType:
+          ((draft as any).inspectionType === "quick" ? "quick" : "detailed") as
+            | "quick"
+            | "detailed",
 
         categoryId: isVehicle ? null : (draft.categoryId ?? null),
 
@@ -1645,6 +1657,10 @@ export default function FolderAndAssetScreen({ route }: Props) {
 
         condition,
         assetType: normalizedAssetType,
+        inspectionType:
+          ((draft as any).inspectionType === "quick" ? "quick" : "detailed") as
+            | "quick"
+            | "detailed",
         categoryId: isVehicle ? null : (draft.categoryId ?? null),
 
         category: isVehicle ? null : (draft.category ?? null),
@@ -1889,6 +1905,10 @@ export default function FolderAndAssetScreen({ route }: Props) {
         code: draft.code || null,
 
         assetType: normalizedAssetType,
+        inspectionType:
+          ((draft as any).inspectionType === "quick" ? "quick" : "detailed") as
+            | "quick"
+            | "detailed",
 
         categoryId: isVehicle ? null : (draft.categoryId ?? null),
 
@@ -1986,6 +2006,10 @@ export default function FolderAndAssetScreen({ route }: Props) {
           code: draft.code ?? existingOfflineAsset.code ?? null,
 
           assetType: normalizedAssetType,
+          inspectionType:
+            ((draft as any).inspectionType === "quick" ? "quick" : "detailed") as
+              | "quick"
+              | "detailed",
 
           brand: isVehicle ? draft.brand || null : null,
 

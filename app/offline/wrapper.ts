@@ -31,6 +31,7 @@ type OfflineAssetImages = {
   odometer?: OfflineMediaItem | null;
   brand?: OfflineMediaItem | null;
   other?: OfflineMediaItem[];
+  quick?: OfflineMediaItem[];
 };
 
 function flattenOfflineAssetImages(
@@ -66,6 +67,10 @@ function flattenOfflineAssetImages(
 
   if (Array.isArray(images.other)) {
     result.push(...images.other.filter(Boolean));
+  }
+
+  if (Array.isArray(images.quick)) {
+    result.push(...images.quick.filter(Boolean));
   }
 
   return result;

@@ -39,7 +39,12 @@ export type AssetImagesInput = {
 
   // Other-asset-only image slot
   brand: AssetMediaInput | null;
+
+  // Quick Inspection photos (no fixed slot)
+  quick: AssetMediaInput[];
 };
+
+export type InspectionType = "quick" | "detailed";
 
 export type AssetDraft = {
   images: AssetImagesInput;
@@ -58,6 +63,7 @@ export type AssetDraft = {
   condition?: AssetCondition;
 
   assetType?: AssetType;
+  inspectionType?: InspectionType;
   quantity?: number;
   categoryId?: string | null;
 category?: string | null;

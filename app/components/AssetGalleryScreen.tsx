@@ -219,6 +219,7 @@ const getRecentAssetImages = (asset: RecentAssetEntry): RecentViewerItem[] => {
     images.odometer,
 
     ...(Array.isArray(images.other) ? images.other : []),
+    ...(Array.isArray(images.quick) ? images.quick : []),
   ].filter((item): item is AssetImageItem => Boolean(item));
 
   const seen = new Set<string>();

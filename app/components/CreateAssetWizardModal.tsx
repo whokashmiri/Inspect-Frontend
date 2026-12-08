@@ -47,6 +47,7 @@ type PhotoSlot =
   | "odometer"
   | "brand"
   | "other"
+  | "quick"
   | null;
 
 type AssetSaveContext = {
@@ -130,6 +131,7 @@ const createEmptyImages = () => ({
   odometer: null,
   brand: null,
   other: [],
+  quick: [],
 });
 
 const normalizeInitialImages = (
@@ -149,6 +151,7 @@ const normalizeInitialImages = (
       odometer: images.odometer || null,
       brand: images.brand || null,
       other: Array.isArray(images.other) ? images.other.filter(Boolean) : [],
+      quick: Array.isArray(images.quick) ? images.quick.filter(Boolean) : [],
     };
   }
 
@@ -227,6 +230,9 @@ const getInitialDraft = (initialData?: Partial<AssetDraft>): AssetDraft => {
       String(initialData?.assetType || "other").toLowerCase() === "vehicle"
         ? "vehicle"
         : "other",
+
+    inspectionType:
+      initialData?.inspectionType === "quick" ? "quick" : "detailed",
 
     brand: initialData?.brand || "",
     model: initialData?.model || "",
@@ -512,6 +518,8 @@ export default function CreateAssetWizardModal({
 
   const isVehicle = currentCategory === "vehicle";
 
+  const isQuickInspection = draft.inspectionType === "quick";
+
   const isVehicleAsset =
     String((draft as any).assetType || "").toLowerCase() === "vehicle" ||
     String((draft as any).assetType || "") === "Vehicle";
@@ -576,6 +584,12 @@ export default function CreateAssetWizardModal({
 
   const openPhotoCamera = () => {
     setPhotoSlot("other");
+    setCameraMode("photos");
+    setCameraOpen(true);
+  };
+
+  const openQuickPhotoCamera = () => {
+    setPhotoSlot("quick");
     setCameraMode("photos");
     setCameraOpen(true);
   };
@@ -998,7 +1012,7 @@ export default function CreateAssetWizardModal({
           try {
             const compressedUri = await compressAssetImage(
               originalUri,
-              slot,
+              slot === "quick" ? "other" : slot,
               item?.width,
               item?.height,
             );
@@ -1147,6 +1161,242 @@ export default function CreateAssetWizardModal({
         </View>
       </View>
     ) : null;
+  const renderVoiceRow = () => (
+    <View
+      style={styles.recordDoneRow}
+      onLayout={setFieldPosition("voiceNotes")}
+    >
+      <View style={styles.voiceCompactRow}>
+        <TouchableOpacity
+          style={[
+            styles.voiceIconBtn,
+            isRecording && styles.voiceRecordingBtn,
+          ]}
+          onPress={() => {
+            Keyboard.dismiss();
+
+            setTimeout(() => {
+              scrollToField("voiceNotes", 50);
+
+              if (isRecording) {
+                stopRecording();
+              } else {
+                startRecording();
+              }
+            }, 150);
+          }}
+          activeOpacity={0.85}
+        >
+          <Ionicons
+            name={isRecording ? "stop" : "mic-outline"}
+            size={18}
+            color="#ffffff"
+          />
+        </TouchableOpacity>
+
+        {!!draft.voiceNotes?.[0] && !isRecording && (
+          <TouchableOpacity
+            style={[
+              styles.voiceSmallAction,
+              styles.voicePlayAction,
+            ]}
+            onPress={() => {
+              const note = draft.voiceNotes?.[0];
+              const uri = note?.uri || note?.url || "";
+              if (!uri) return;
+
+              playVoiceNote(uri, 0);
+            }}
+            activeOpacity={0.85}
+          >
+            <Ionicons
+              name={
+                playingIndex === 0
+                  ? "pause-circle"
+                  : "play-circle"
+              }
+              size={18}
+              color={ACC}
+            />
+          </TouchableOpacity>
+        )}
+
+        <Text
+          style={styles.voiceCompactText}
+          numberOfLines={1}
+        >
+          {getShortVoiceName()}
+        </Text>
+
+        {!!draft.voiceNotes?.[0] && !isRecording && (
+          <TouchableOpacity
+            style={styles.voiceSmallAction}
+            onPress={() => removeVoiceNote(0)}
+            activeOpacity={0.85}
+          >
+            <Ionicons
+              name="trash-outline"
+              size={18}
+              color="#FF4444"
+            />
+          </TouchableOpacity>
+        )}
+      </View>
+    </View>
+  );
+
+  // Quick tab shows every slot-less photo: Detailed "Other photos" + Quick photos.
+  const quickPhotos = [
+    ...(draft.images?.other || []).map((img, index) => ({
+      img,
+      index,
+      source: "other" as const,
+    })),
+    ...(draft.images?.quick || []).map((img, index) => ({
+      img,
+      index,
+      source: "quick" as const,
+    })),
+  ];
+
+  const removeQuickImage = (source: "other" | "quick", index: number) => {
+    setDraft((prev) => ({
+      ...prev,
+      images: {
+        ...prev.images,
+        [source]: (prev.images[source] || []).filter((_, i) => i !== index),
+      },
+    }));
+  };
+
+  const renderInspectionTabs = () => (
+    <View style={styles.inspectionTabs}>
+      {(["quick", "detailed"] as const).map((tab) => {
+        const active = (isQuickInspection ? "quick" : "detailed") === tab;
+
+        return (
+          <TouchableOpacity
+            key={tab}
+            style={[styles.inspectionTab, active && styles.inspectionTabActive]}
+            onPress={() => {
+              Keyboard.dismiss();
+              setDraft((prev) => ({ ...prev, inspectionType: tab }));
+            }}
+            activeOpacity={0.85}
+          >
+            <Text
+              style={[
+                styles.inspectionTabText,
+                active && styles.inspectionTabTextActive,
+              ]}
+              numberOfLines={1}
+            >
+              {tab === "quick"
+                ? t("asset.quickInspection")
+                : t("asset.detailedInspection")}
+            </Text>
+          </TouchableOpacity>
+        );
+      })}
+    </View>
+  );
+
+  const renderQuickInspection = () => (
+    <>
+      <View
+        style={styles.notesInputWrap}
+        onLayout={setFieldPosition("quickDescription")}
+      >
+        <Text style={styles.fieldLabel}>{t("asset.description")}</Text>
+
+        <TextInput
+          placeholder={t("asset.typeDescriptionHere")}
+          placeholderTextColor="#767B91"
+          value={draft.notes || ""}
+          onChangeText={(text) => {
+            setDraft((prev) => ({
+              ...prev,
+              notes: text,
+              hasNotes: text.trim().length > 0,
+            }));
+          }}
+          onFocus={() => {
+            scrollToField("quickDescription", 20);
+          }}
+          style={[styles.notesTextArea, styles.quickDescriptionTextArea]}
+          multiline
+          textAlignVertical="top"
+          returnKeyType="default"
+          blurOnSubmit={false}
+        />
+      </View>
+
+      <View style={styles.quickPhotosSection}>
+        <Text style={styles.fieldLabel}>
+          {t("asset.photos")} ({quickPhotos.length})
+        </Text>
+
+        <View style={styles.quickPhotosGrid}>
+          {quickPhotos.map(({ img, index, source }) => {
+            const imageUri = img.uri || img.url;
+            if (!imageUri) return null;
+
+            const imageKey = getImageKey(`${source}-${imageUri}`, index);
+            const isImageLoading = imageLoadingMap[imageKey] === true;
+
+            return (
+              <View
+                key={imageKey}
+                style={[
+                  styles.quickPhotoItem,
+                  { width: otherPreviewSize, height: otherPreviewSize },
+                ]}
+              >
+                <Image
+                  source={{ uri: imageUri }}
+                  style={styles.quickPhotoImage}
+                  resizeMode="cover"
+                  onLoadStart={() => setImageLoading(imageKey, true)}
+                  onLoadEnd={() => setImageLoading(imageKey, false)}
+                  onError={() => setImageLoading(imageKey, false)}
+                />
+
+                {isImageLoading && (
+                  <View style={styles.quickPhotoLoader}>
+                    <ActivityIndicator size="small" color="#ffffff" />
+                  </View>
+                )}
+
+                <TouchableOpacity
+                  style={styles.quickPhotoRemove}
+                  onPress={() => removeQuickImage(source, index)}
+                  activeOpacity={0.85}
+                  hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+                >
+                  <Ionicons name="close" size={12} color="#ffffff" />
+                </TouchableOpacity>
+              </View>
+            );
+          })}
+
+          <TouchableOpacity
+            style={[
+              styles.quickPhotoAddTile,
+              { width: otherPreviewSize, height: otherPreviewSize },
+            ]}
+            onPress={openQuickPhotoCamera}
+            disabled={processingImages}
+            activeOpacity={0.85}
+          >
+            <Ionicons name="add-circle-outline" size={26} color={ACC} />
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      {renderVoiceRow()}
+    </>
+  );
+
   return (
     <>
       <Modal
@@ -1287,6 +1537,9 @@ export default function CreateAssetWizardModal({
                       <Text style={styles.closeText}>✕</Text>
                     </TouchableOpacity>
                   </View>
+
+                  {renderInspectionTabs()}
+
                   <ScrollView
                     ref={scrollRef}
                     style={styles.scrollView}
@@ -1304,6 +1557,12 @@ export default function CreateAssetWizardModal({
                     nestedScrollEnabled
                     automaticallyAdjustKeyboardInsets={Platform.OS === "ios"}
                   >
+                    {isQuickInspection ? (
+                      <>
+                        {renderQuickInspection()}
+                        {mode === "edit" && renderStatusRow()}
+                      </>
+                    ) : (
                     <>
                       <View style={styles.topQuickRow}>
                         <View
@@ -1668,100 +1927,25 @@ export default function CreateAssetWizardModal({
                             />
                           </View>
 
-                          <View
-                            style={styles.recordDoneRow}
-                            onLayout={setFieldPosition("voiceNotes")}
-                          >
-                            <View style={styles.voiceCompactRow}>
-                              <TouchableOpacity
-                                style={[
-                                  styles.voiceIconBtn,
-                                  isRecording && styles.voiceRecordingBtn,
-                                ]}
-                                onPress={() => {
-                                  Keyboard.dismiss();
-
-                                  setTimeout(() => {
-                                    scrollToField("voiceNotes", 50);
-
-                                    if (isRecording) {
-                                      stopRecording();
-                                    } else {
-                                      startRecording();
-                                    }
-                                  }, 150);
-                                }}
-                                activeOpacity={0.85}
-                              >
-                                <Ionicons
-                                  name={isRecording ? "stop" : "mic-outline"}
-                                  size={18}
-                                  color="#ffffff"
-                                />
-                              </TouchableOpacity>
-
-                              {!!draft.voiceNotes?.[0] && !isRecording && (
-                                <TouchableOpacity
-                                  style={[
-                                    styles.voiceSmallAction,
-                                    styles.voicePlayAction,
-                                  ]}
-                                  onPress={() => {
-                                    const note = draft.voiceNotes?.[0];
-                                    const uri = note?.uri || note?.url || "";
-                                    if (!uri) return;
-
-                                    playVoiceNote(uri, 0);
-                                  }}
-                                  activeOpacity={0.85}
-                                >
-                                  <Ionicons
-                                    name={
-                                      playingIndex === 0
-                                        ? "pause-circle"
-                                        : "play-circle"
-                                    }
-                                    size={18}
-                                    color={ACC}
-                                  />
-                                </TouchableOpacity>
-                              )}
-
-                              <Text
-                                style={styles.voiceCompactText}
-                                numberOfLines={1}
-                              >
-                                {getShortVoiceName()}
-                              </Text>
-
-                              {!!draft.voiceNotes?.[0] && !isRecording && (
-                                <TouchableOpacity
-                                  style={styles.voiceSmallAction}
-                                  onPress={() => removeVoiceNote(0)}
-                                  activeOpacity={0.85}
-                                >
-                                  <Ionicons
-                                    name="trash-outline"
-                                    size={18}
-                                    color="#FF4444"
-                                  />
-                                </TouchableOpacity>
-                              )}
-                            </View>
-                          </View>
+                          {renderVoiceRow()}
                         </>
                       )}
                     </>
+                    )}
                   </ScrollView>
                   {!keyboardVisible && (
                     <View style={styles.footer}>
-                      {!isVehicle && (
+                      {(!isVehicle || isQuickInspection) && (
                         <TouchableOpacity
                           style={[
                             styles.footerIconBtn,
                             processingImages && { opacity: 0.6 },
                           ]}
-                          onPress={openPhotoCamera}
+                          onPress={
+                            isQuickInspection
+                              ? openQuickPhotoCamera
+                              : openPhotoCamera
+                          }
                           activeOpacity={0.85}
                           disabled={processingImages}
                         >
@@ -2024,7 +2208,10 @@ export default function CreateAssetWizardModal({
         visible={cameraOpen}
         mode={cameraMode}
         singleCapture={
-          cameraMode === "photos" && photoSlot !== "other" && photoSlot !== null
+          cameraMode === "photos" &&
+          photoSlot !== "other" &&
+          photoSlot !== "quick" &&
+          photoSlot !== null
         }
         onClose={() => {
           if (processingImagesRef.current) return;
@@ -2057,6 +2244,16 @@ export default function CreateAssetWizardModal({
             }
 
             setDraft((prev): AssetDraft => {
+              if (slot === "quick") {
+                return {
+                  ...prev,
+                  images: {
+                    ...prev.images,
+                    quick: [...(prev.images.quick || []), ...mapped],
+                  },
+                };
+              }
+
               if (slot === "other") {
                 return {
                   ...prev,
@@ -2426,6 +2623,95 @@ const styles = StyleSheet.create({
 
   snackbarInfo: {
     backgroundColor: MUTED,
+  },
+
+  inspectionTabs: {
+    flexDirection: "row",
+    backgroundColor: SURFACE,
+    borderRadius: 12,
+    padding: 3,
+    marginTop: 6,
+    marginBottom: 8,
+    gap: 4,
+  },
+
+  inspectionTab: {
+    flex: 1,
+    minHeight: 34,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 8,
+  },
+
+  inspectionTabActive: {
+    backgroundColor: ACC,
+  },
+
+  inspectionTabText: {
+    color: TEXT,
+    fontSize: 12,
+    fontWeight: "700",
+  },
+
+  inspectionTabTextActive: {
+    color: "#ffffff",
+  },
+
+  quickDescriptionTextArea: {
+    minHeight: 90,
+    maxHeight: 160,
+  },
+
+  quickPhotosSection: {
+    marginBottom: 10,
+  },
+
+  quickPhotosGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+    marginTop: 4,
+  },
+
+  quickPhotoItem: {
+    borderRadius: 12,
+    overflow: "hidden",
+    backgroundColor: SURFACE,
+  },
+
+  quickPhotoImage: {
+    width: "100%",
+    height: "100%",
+  },
+
+  quickPhotoLoader: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(42, 50, 75, 0.35)",
+  },
+
+  quickPhotoRemove: {
+    position: "absolute",
+    top: 4,
+    right: 4,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: "rgba(255, 68, 68, 0.92)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  quickPhotoAddTile: {
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderStyle: "dashed",
+    borderColor: BORDER,
+    backgroundColor: SURFACE,
+    alignItems: "center",
+    justifyContent: "center",
   },
 
   header: {

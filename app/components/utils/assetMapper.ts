@@ -128,6 +128,7 @@ const createEmptyAssetImages = () => ({
   odometer: null,
   brand: null,
   other: [],
+  quick: [],
 });
 
 const mapAssetImagesToDraft = (images: any) => {
@@ -187,6 +188,11 @@ const mapAssetImagesToDraft = (images: any) => {
       images.other,
       "image"
     ),
+
+    quick: mapExistingMediaToDraft(
+      images.quick,
+      "image"
+    ),
   };
 };
 
@@ -224,6 +230,9 @@ export function mapAssetToDraft(
     condition: asset.condition || "Good",
 
     assetType: normalizedAssetType,
+
+    inspectionType:
+      (asset as any).inspectionType === "quick" ? "quick" : "detailed",
 
     normalizedData:
   asset.normalizedData &&
