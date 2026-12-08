@@ -1405,19 +1405,20 @@ export default function CreateAssetWizardModal({
         animationType="fade"
         statusBarTranslucent
       >
-        <TouchableWithoutFeedback
-          onPress={() => {
-            Keyboard.dismiss();
-          }}
-        >
           <View style={styles.overlay}>
+            {/* Backdrop only: tapping outside the card dismisses the keyboard.
+                It sits behind the card so it never competes with the ScrollView. */}
+            <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+              <View style={StyleSheet.absoluteFill} />
+            </TouchableWithoutFeedback>
+
             <KeyboardAvoidingView
               style={styles.keyboardWrap}
               behavior={Platform.OS === "ios" ? "padding" : undefined}
               keyboardVerticalOffset={Platform.OS === "ios" ? 10 : 0}
               enabled={Platform.OS === "ios"}
+              pointerEvents="box-none"
             >
-              <TouchableWithoutFeedback>
                 <View
                   style={[
                     styles.modalCard,
@@ -2018,7 +2019,6 @@ export default function CreateAssetWizardModal({
                     </View>
                   )}
                 </View>
-              </TouchableWithoutFeedback>
             </KeyboardAvoidingView>
 
             {snackbar && (
@@ -2038,7 +2038,6 @@ export default function CreateAssetWizardModal({
               </View>
             )}
           </View>
-        </TouchableWithoutFeedback>
       </Modal>
 
       <Modal
