@@ -1,9 +1,9 @@
 {
   "companyPage":{
-      "title": "Your Company",
-      "description": "Select A Company",
-      "longDescription": " We’ll keep this space clean until new features arrive.",
-      "header":"Asset Inspection Platform"
+    "title": "Your Company",
+    "description": "Select A Company",
+    "longDescription": " We’ll keep this space clean until new features arrive.",
+    "header":"Asset Inspection Platform"
     },
 
   "auth": {
@@ -62,12 +62,12 @@
       "done": "Done"
     },
     "stats": {
-    "total": "Total",
-    "done": "Done",
-    "incomplete": "Incomplete",
-    "not_present": "Not Present",
-    "notes":"Notes",
-    "assets":"Assets"
+      "total": "Total",
+      "done": "Done",
+      "incomplete": "Incomplete",
+      "not_present": "Not Present",
+      "notes":"Notes",
+      "assets":"Assets"
     },
     "filters": {
       "recent": "Recent",
@@ -164,7 +164,7 @@
   "common": {
     "error": "Error",
     "validation": "Validation",
-     "choose": "Choose",
+    "choose": "Choose",
     "cancel": "Cancel",
     "add": "Add",
     "confirm": "Confirm",
@@ -176,19 +176,19 @@
     "refresh": "Refresh"
   },
    "project": {
-    "projectInfo": "Project Info",
-    "inspectorFiles": "Inspector Files",
-    "noFilesForLocation": "No files for this location"
+      "projectInfo": "Project Info",
+      "inspectorFiles": "Inspector Files",
+      "noFilesForLocation": "No files for this location"
   },
 
    "profile": {
-    "phone": "Phone", 
-    "serviceCities": "Service Cities",
-    "completeProfileToWork": "Complete your profile to work",
-    "name": "Name",
-    "enterYourName": "Enter your name",
-    "areaOfService": "Area of Service",
-    "searchCity": "Search city, e.g. Dammam"
+      "phone": "Phone", 
+      "serviceCities": "Service Cities",
+      "completeProfileToWork": "Complete your profile to work",
+      "name": "Name",
+      "enterYourName": "Enter your name",
+      "areaOfService": "Area of Service",
+      "searchCity": "Search city, e.g. Dammam"
   },
 
    "location": {
@@ -301,10 +301,7 @@
   "noImages": "No images"
 },
 
-  "asset": 
-
-  {
-
+  "asset":{
     "createAsset": "Create Asset",
     "editAsset": "Edit Asset",
     "stepOf": "Step {{step}} of {{total}}",
@@ -445,13 +442,13 @@
       "carPlate": "Car Plate"
     },
 
-    "active": "Active",
-    "none": "None",
-    "extractedResults": "Extracted Results",
-    "processing": "Processing offline...",
-    "noResults": "No results yet. Scan live for barcode or capture for OCR.",
-    "capture": "Capture",
-    "save": "Save",
+      "active": "Active",
+      "none": "None",
+      "extractedResults": "Extracted Results",
+      "processing": "Processing offline...",
+      "noResults": "No results yet. Scan live for barcode or capture for OCR.",
+      "capture": "Capture",
+      "save": "Save",
 
     "alerts": {
       "selectModeTitle": "Select a scan mode",
@@ -515,7 +512,7 @@
     "title": "Select Inspection Type",
     "subtitle": "Choose the kind of inspection you want to start.",
     "realEstate" :"Real Estate",
-     "equipment" :"Equipment"
+    "equipment" :"Equipment"
   },
   "assetInspection": {
     "title": "Asset Inspection",

@@ -223,7 +223,6 @@
     "saveDetails": "حفظ تفاصيل المعاينة",
     "switchOnlineToSave": "اتصل بالإنترنت للحفظ",
     "inspectionVideos": "فيديوهات المعاينة"
-
   },
 
   "conditions": {
@@ -433,14 +432,6 @@
     "flash_on": "تشغيل",
     "flash_off": "إيقاف",
     "title": "ماسح متعدد بدون إنترنت",
-
-    "modes": {
-      "barcode": "QR / باركود",
-      "generalText": "نص عام",
-      "numbersOnly": "أرقام فقط",
-      "carPlate": "لوحة سيارة"
-    },
-
     "active": "النشط",
     "none": "لا يوجد",
     "extractedResults": "النتائج المستخرجة",
@@ -449,6 +440,12 @@
     "capture": "التقاط",
     "save": "حفظ",
 
+    "modes": {
+      "barcode": "QR / باركود",
+      "generalText": "نص عام",
+      "numbersOnly": "أرقام فقط",
+      "carPlate": "لوحة سيارة"
+    },
     "alerts": {
       "selectModeTitle": "اختر وضع المسح",
       "selectModeDesc": "يرجى تفعيل خيار واحد على الأقل.",
@@ -554,16 +551,17 @@
       "mediaPermissionMessage": "يرجى السماح بالوصول إلى الوسائط.",
       "saveContinue": "حفظ والمتابعة إلى التفاصيل",
       "notAvailable": "غير متوفر",
-    "environment": {
-      "mosque": "مسجد",
-      "commercialMarket": "سوق تجاري",
-      "park": "حديقة",
-      "governmentFacility": "مرفق حكومي",
-      "highSpeedRoad": "طريق سريع",
-      "otherServices": "خدمات أخرى",
-      "educationalFacility": "مرفق تعليمي",
-      "securityFacility": "مرفق أمني",
-      "medicalFacility": "مرفق طبي"
+
+      "environment": {
+        "mosque": "مسجد",
+        "commercialMarket": "سوق تجاري",
+        "park": "حديقة",
+        "governmentFacility": "مرفق حكومي",
+        "highSpeedRoad": "طريق سريع",
+        "otherServices": "خدمات أخرى",
+        "educationalFacility": "مرفق تعليمي",
+        "securityFacility": "مرفق أمني",
+        "medicalFacility": "مرفق طبي"
     }
   },
     "deleteAccount": {
