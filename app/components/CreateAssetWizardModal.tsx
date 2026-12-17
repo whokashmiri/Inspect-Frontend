@@ -232,7 +232,7 @@ const getInitialDraft = (initialData?: Partial<AssetDraft>): AssetDraft => {
         : "other",
 
     inspectionType:
-      initialData?.inspectionType === "quick" ? "quick" : "detailed",
+      initialData?.inspectionType === "detailed" ? "detailed" : "quick",
 
     brand: initialData?.brand || "",
     model: initialData?.model || "",
@@ -319,10 +319,6 @@ export default function CreateAssetWizardModal({
 
   const [previewImageUri, setPreviewImageUri] = useState<string | null>(null);
 
-  const [nameSelection, setNameSelection] = useState<
-    { start: number; end: number } | undefined
-  >(undefined);
-
   const didAutoOpenCameraRef = useRef(false);
 
   const { width, height } = useWindowDimensions();
@@ -376,8 +372,6 @@ export default function CreateAssetWizardModal({
 
       setDraft(getInitialDraft(initialData));
       setActiveRecentKey(initialRecentKey ?? null);
-      setNameSelection(undefined);
-
       setImageLoadingMap({});
 
       setIsRecording(false);
@@ -1301,35 +1295,142 @@ export default function CreateAssetWizardModal({
     </View>
   );
 
+  // Shared by the Quick and Detailed tabs, for vehicles and other assets.
+  const renderNameField = () => (
+    <View style={styles.topQuickRow}>
+      <View
+        style={{ flex: 1 }}
+        onLayout={setFieldPosition("name")}
+      >
+        <Text style={styles.fieldLabel}>
+          {t("asset.assetName")}
+        </Text>
+
+        {isVehicleAsset ? (
+          <View style={styles.assetNameInputWrap}>
+            <TextInput
+              ref={firstInputRef}
+              placeholder={t("asset.assetName")}
+              placeholderTextColor="#767B91"
+              value={draft.name}
+              selectTextOnFocus
+              onFocus={() => scrollToField("name")}
+              onChangeText={(text) => {
+                setDraft((prev) => ({
+                  ...prev,
+                  name: text,
+                }));
+              }}
+              editable
+              style={[
+                styles.input,
+                styles.compactInput,
+                styles.assetNameInputWithClear,
+                disableAssetName && styles.inputDisabled,
+              ]}
+              returnKeyType="done"
+            />
+
+            {!!draft.name?.trim() && !disableAssetName && (
+              <TouchableOpacity
+                style={styles.assetNameClearBtn}
+                onPress={() => {
+                  setDraft((prev) => ({
+                    ...prev,
+                    name: "",
+                  }));
+                }}
+              >
+                <Ionicons
+                  name="close-circle"
+                  size={25}
+                  color={MUTED}
+                />
+              </TouchableOpacity>
+            )}
+          </View>
+        ) : (
+          <View style={styles.assetSelectedRow}>
+            {/* Main image / initials */}
+
+            {mainAssetImageUri ? (
+              <Image
+                source={{ uri: mainAssetImageUri }}
+                style={styles.assetSelectedAvatar}
+                resizeMode="cover"
+              />
+            ) : (
+              <View
+                style={[
+                  styles.assetSelectedAvatar,
+                  styles.assetSelectedAvatarFallback,
+                ]}
+              >
+                <Text style={styles.assetSelectedInitials}>
+                  {getAssetInitials(draft.name)}
+                </Text>
+              </View>
+            )}
+
+            {/* Editable Name */}
+
+            <View style={styles.assetSelectedBody}>
+              <TextInput
+                ref={firstInputRef}
+                value={draft.name}
+                selectTextOnFocus
+                onFocus={() => scrollToField("name")}
+                onChangeText={(text) => {
+                  setDraft((prev) => ({
+                    ...prev,
+                    name: text,
+                  }));
+                }}
+                style={styles.assetSelectedNameInput}
+                placeholder="Asset name"
+                placeholderTextColor={MUTED}
+                returnKeyType="done"
+              />
+
+              <Text
+                style={styles.assetSelectedMeta}
+                numberOfLines={1}
+              >
+                {(draft as any).type || "Type"}
+
+                {(draft as any).category
+                  ? ` • ${(draft as any).category}`
+                  : ""}
+              </Text>
+            </View>
+
+            {/* Re-open Asset Gallery (Detailed only) */}
+
+            {!isQuickInspection && (
+              <TouchableOpacity
+                style={styles.assetGalleryDropdownBtn}
+                onPress={() => {
+                  Keyboard.dismiss();
+                  setAssetGalleryOpen(true);
+                }}
+                activeOpacity={0.85}
+              >
+                <Ionicons
+                  name="chevron-down"
+                  size={18}
+                  color={ACC}
+                />
+              </TouchableOpacity>
+            )}
+          </View>
+        )}
+      </View>
+    </View>
+  );
+
   const renderQuickInspection = () => (
     <>
-      <View
-        style={styles.notesInputWrap}
-        onLayout={setFieldPosition("quickDescription")}
-      >
-        <Text style={styles.fieldLabel}>{t("asset.description")}</Text>
-
-        <TextInput
-          placeholder={t("asset.typeDescriptionHere")}
-          placeholderTextColor="#767B91"
-          value={draft.notes || ""}
-          onChangeText={(text) => {
-            setDraft((prev) => ({
-              ...prev,
-              notes: text,
-              hasNotes: text.trim().length > 0,
-            }));
-          }}
-          onFocus={() => {
-            scrollToField("quickDescription", 20);
-          }}
-          style={[styles.notesTextArea, styles.quickDescriptionTextArea]}
-          multiline
-          textAlignVertical="top"
-          returnKeyType="default"
-          blurOnSubmit={false}
-        />
-      </View>
+      {renderNameField()}
 
       <View style={styles.quickPhotosSection}>
         <Text style={styles.fieldLabel}>
@@ -1565,174 +1666,7 @@ export default function CreateAssetWizardModal({
                       </>
                     ) : (
                     <>
-                      <View style={styles.topQuickRow}>
-                        <View
-                          style={{ flex: 1 }}
-                          onLayout={setFieldPosition("name")}
-                        >
-                          <Text style={styles.fieldLabel}>
-                            {t("asset.assetName")}
-                          </Text>
-
-                          {isVehicleAsset ? (
-                            <View style={styles.assetNameInputWrap}>
-                              <TextInput
-                                ref={firstInputRef}
-                                placeholder={t("asset.assetName")}
-                                placeholderTextColor="#767B91"
-                                value={draft.name}
-                                selection={nameSelection}
-                                onFocus={() => {
-                                  const length = String(
-                                    draft.name || "",
-                                  ).length;
-
-                                  if (length > 0) {
-                                    setNameSelection({
-                                      start: 0,
-                                      end: length,
-                                    });
-                                  }
-
-                                  scrollToField("name");
-                                }}
-                                onChangeText={(text) => {
-                                  // Once typing begins, stop controlling selection.
-                                  setNameSelection(undefined);
-
-                                  setDraft((prev) => ({
-                                    ...prev,
-                                    name: text,
-                                  }));
-                                }}
-                                onSelectionChange={() => {
-                                  if (nameSelection) {
-                                    setNameSelection(undefined);
-                                  }
-                                }}
-                                editable
-                                style={[
-                                  styles.input,
-                                  styles.compactInput,
-                                  styles.assetNameInputWithClear,
-                                  disableAssetName && styles.inputDisabled,
-                                ]}
-                                returnKeyType="done"
-                              />
-
-                              {!!draft.name?.trim() && !disableAssetName && (
-                                <TouchableOpacity
-                                  style={styles.assetNameClearBtn}
-                                  onPress={() => {
-                                    setDraft((prev) => ({
-                                      ...prev,
-                                      name: "",
-                                    }));
-                                  }}
-                                >
-                                  <Ionicons
-                                    name="close-circle"
-                                    size={25}
-                                    color={MUTED}
-                                  />
-                                </TouchableOpacity>
-                              )}
-                            </View>
-                          ) : (
-                            <View style={styles.assetSelectedRow}>
-                              {/* Main image / initials */}
-
-                              {mainAssetImageUri ? (
-                                <Image
-                                  source={{ uri: mainAssetImageUri }}
-                                  style={styles.assetSelectedAvatar}
-                                  resizeMode="cover"
-                                />
-                              ) : (
-                                <View
-                                  style={[
-                                    styles.assetSelectedAvatar,
-                                    styles.assetSelectedAvatarFallback,
-                                  ]}
-                                >
-                                  <Text style={styles.assetSelectedInitials}>
-                                    {getAssetInitials(draft.name)}
-                                  </Text>
-                                </View>
-                              )}
-
-                              {/* Editable Name */}
-
-                              <View style={styles.assetSelectedBody}>
-                                <TextInput
-                                  ref={firstInputRef}
-                                  value={draft.name}
-                                  selection={nameSelection}
-                                  onFocus={() => {
-                                    const length = String(
-                                      draft.name || "",
-                                    ).length;
-
-                                    if (length > 0) {
-                                      setNameSelection({
-                                        start: 0,
-                                        end: length,
-                                      });
-                                    }
-
-                                    scrollToField("name");
-                                  }}
-                                  onChangeText={(text) => {
-                                    setNameSelection(undefined);
-
-                                    setDraft((prev) => ({
-                                      ...prev,
-                                      name: text,
-                                    }));
-                                  }}
-                                  onSelectionChange={() => {
-                                    if (nameSelection) {
-                                      setNameSelection(undefined);
-                                    }
-                                  }}
-                                  style={styles.assetSelectedNameInput}
-                                  placeholder="Asset name"
-                                  placeholderTextColor={MUTED}
-                                  returnKeyType="done"
-                                />
-
-                                <Text
-                                  style={styles.assetSelectedMeta}
-                                  numberOfLines={1}
-                                >
-                                  {(draft as any).type || "Type"}
-
-                                  {(draft as any).category
-                                    ? ` • ${(draft as any).category}`
-                                    : ""}
-                                </Text>
-                              </View>
-
-                              {/* Re-open Asset Gallery */}
-
-                              <TouchableOpacity
-                                style={styles.assetGalleryDropdownBtn}
-                                onPress={() => {
-                                  Keyboard.dismiss();
-                                  setAssetGalleryOpen(true);
-                                }}
-                                activeOpacity={0.85}
-                              >
-                                <Ionicons
-                                  name="chevron-down"
-                                  size={18}
-                                  color={ACC}
-                                />
-                              </TouchableOpacity>
-                            </View>
-                          )}
-                        </View>
-                      </View>
+                      {renderNameField()}
 
                       {!isVehicleAsset && (
                         <OtherAssetForm
@@ -2655,11 +2589,6 @@ const styles = StyleSheet.create({
 
   inspectionTabTextActive: {
     color: "#ffffff",
-  },
-
-  quickDescriptionTextArea: {
-    minHeight: 90,
-    maxHeight: 160,
   },
 
   quickPhotosSection: {

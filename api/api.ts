@@ -4,7 +4,8 @@ import * as SecureStore from "expo-secure-store";
 import { File as ExpoFile, Paths as ExpoPaths } from "expo-file-system";
 
 // ─── Config ────────────────────────────────────────────────────────────────
-export const BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? "https://api.167.71.231.64.nip.io/api/v1";
+export const BASE_URL =
+  process.env.EXPO_PUBLIC_API_URL ?? "https://api.167.71.231.64.nip.io/api/v1";
 
 // export const BASE_URL = process.env.EXPO_PUBLIC_API_URL;
 
@@ -326,10 +327,7 @@ export const authApi = {
     ),
 };
 
-export async function loginAndSave(
-  username: string,
-  password: string,
-) {
+export async function loginAndSave(username: string, password: string) {
   console.log("[loginAndSave] start", {
     username,
     baseUrl: process.env.EXPO_PUBLIC_API_URL,
@@ -351,18 +349,12 @@ export async function loginAndSave(
 
     console.log("[loginAndSave] saving access token");
 
-    await tokenStore.setToken(
-      res.tokens.accessToken,
-    );
+    await tokenStore.setToken(res.tokens.accessToken);
 
     console.log("[loginAndSave] access token saved");
 
     if (res.tokens.refreshToken) {
-      
-
-      await tokenStore.setRefreshToken(
-        res.tokens.refreshToken,
-      );
+      await tokenStore.setRefreshToken(res.tokens.refreshToken);
 
       console.log("[loginAndSave] refresh token saved");
     }
@@ -810,18 +802,14 @@ async function createTemporaryCloudinaryChunk(params: {
       // Preserve the original chunk preparation error.
     }
 
-    throw new ApiError(
-      0,
-      error?.message || "Could not prepare a video chunk",
-      {
-        stage: "chunk-file-copy",
-        chunkIndex: params.chunkIndex,
-        start: params.start,
-        end: params.endExclusive - 1,
-        expectedSize,
-        originalError: error,
-      },
-    );
+    throw new ApiError(0, error?.message || "Could not prepare a video chunk", {
+      stage: "chunk-file-copy",
+      chunkIndex: params.chunkIndex,
+      start: params.start,
+      end: params.endExclusive - 1,
+      expectedSize,
+      originalError: error,
+    });
   } finally {
     try {
       temporaryHandle?.close();
@@ -863,14 +851,11 @@ async function uploadCloudinaryChunk(params: {
     for (let attempt = 1; attempt <= CLOUDINARY_CHUNK_MAX_ATTEMPTS; attempt++) {
       try {
         const form = new FormData();
-        form.append(
-          "file",
-          {
-            uri: temporaryChunk.uri,
-            name: params.fileName,
-            type: params.mimeType,
-          } as any,
-        );
+        form.append("file", {
+          uri: temporaryChunk.uri,
+          name: params.fileName,
+          type: params.mimeType,
+        } as any);
         appendCloudinarySigningFields(form, params.signData);
 
         const response = await fetch(params.uploadUrl, {
@@ -926,7 +911,8 @@ async function uploadCloudinaryChunk(params: {
             ? error
             : new ApiError(
                 0,
-                error?.message || "Network failed while uploading a video chunk",
+                error?.message ||
+                  "Network failed while uploading a video chunk",
                 {
                   stage: "chunked-upload-network",
                   chunkIndex: params.chunkIndex,
@@ -1080,14 +1066,11 @@ async function uploadSmallFileToCloudinary(params: {
 }): Promise<any> {
   const form = new FormData();
 
-  form.append(
-    "file",
-    {
-      uri: params.file.uri,
-      name: params.fileName,
-      type: params.mimeType,
-    } as any,
-  );
+  form.append("file", {
+    uri: params.file.uri,
+    name: params.fileName,
+    type: params.mimeType,
+  } as any);
 
   appendCloudinarySigningFields(form, params.signData);
 
@@ -1118,11 +1101,7 @@ async function uploadSmallFileToCloudinary(params: {
 
     console.error("[Cloudinary network failure]", details);
 
-    throw new ApiError(
-      0,
-      `Cloudinary network failure: ${message}`,
-      details,
-    );
+    throw new ApiError(0, `Cloudinary network failure: ${message}`, details);
   }
 
   const parsed = await readCloudinaryResponse(response);
@@ -1197,8 +1176,7 @@ async function uploadSingleFileToCloudinary(params: {
         : ".jpg";
 
   const fileName =
-    params.file.name ||
-    `${params.mediaType}-${Date.now()}${extension}`;
+    params.file.name || `${params.mediaType}-${Date.now()}${extension}`;
 
   /*
    * 1. Get signed upload parameters from the backend.
@@ -1260,10 +1238,7 @@ async function uploadSingleFileToCloudinary(params: {
       fileName,
     };
 
-    console.error(
-      "[Invalid Cloudinary signing response]",
-      details,
-    );
+    console.error("[Invalid Cloudinary signing response]", details);
 
     throw new ApiError(
       500,
@@ -1285,9 +1260,7 @@ async function uploadSingleFileToCloudinary(params: {
     `/${signData.resourceType}/upload`;
 
   const sourceFile =
-    params.mediaType === "video"
-      ? getReadableLocalFile(params.file.uri)
-      : null;
+    params.mediaType === "video" ? getReadableLocalFile(params.file.uri) : null;
 
   const shouldUseChunkedUpload =
     params.mediaType === "video" &&
@@ -1375,10 +1348,7 @@ async function uploadSingleFileToCloudinary(params: {
       response: data,
     };
 
-    console.error(
-      "[Invalid Cloudinary success response]",
-      details,
-    );
+    console.error("[Invalid Cloudinary success response]", details);
 
     throw new ApiError(
       502,
@@ -1395,9 +1365,7 @@ async function uploadSingleFileToCloudinary(params: {
       url: data.secure_url,
       publicId: data.public_id,
       duration:
-        typeof data.duration === "number"
-          ? Math.round(data.duration)
-          : null,
+        typeof data.duration === "number" ? Math.round(data.duration) : null,
     };
   }
 
@@ -1413,8 +1381,7 @@ async function uploadSingleFileToCloudinary(params: {
     mediaType: uploadedMediaType,
     mimeType,
     duration:
-      uploadedMediaType === "video" &&
-      typeof data.duration === "number"
+      uploadedMediaType === "video" && typeof data.duration === "number"
         ? Math.round(data.duration)
         : null,
     thumbnailUrl:
@@ -1435,28 +1402,26 @@ export const projectApi = {
       body: payload,
     }),
 
+  list: (companyId?: string, search?: string) => {
+    const params = new URLSearchParams();
 
-list: (companyId?: string, search?: string) => {
-  const params = new URLSearchParams();
+    if (companyId?.trim()) {
+      params.set("companyId", companyId.trim());
+    }
 
-  if (companyId?.trim()) {
-    params.set("companyId", companyId.trim());
-  }
+    if (search?.trim()) {
+      params.set("search", search.trim());
+    }
 
-  if (search?.trim()) {
-    params.set("search", search.trim());
-  }
+    const queryString = params.toString();
 
-  const queryString = params.toString();
-
-  return request<ListProjectsResponse>(
-    `/projects${queryString ? `?${queryString}` : ""}`,
-    {
-      method: "GET",
-    },
-  );
-},
-
+    return request<ListProjectsResponse>(
+      `/projects${queryString ? `?${queryString}` : ""}`,
+      {
+        method: "GET",
+      },
+    );
+  },
 
   offlineManifest: (projectId: string) =>
     request<OfflineManifestResponse>(
@@ -1598,7 +1563,7 @@ export interface AssetImageItem {
 }
 
 export interface StructuredAssetImages {
-   main: AssetImageItem | null;
+  main: AssetImageItem | null;
   plate: AssetImageItem | null;
   details: AssetImageItem | null;
   odometer: AssetImageItem | null;
@@ -1662,9 +1627,9 @@ export interface AssetItem {
 
   inspectionType?: "quick" | "detailed";
 
- normalizedData: Record<string, any>;
+  normalizedData: Record<string, any>;
 
-newAssetLocation: string | null;
+  newAssetLocation: string | null;
 
   quantity: number;
 
@@ -1742,7 +1707,6 @@ export interface RecentAssetsResponse {
 export interface MarkAssetUsedResponse {
   asset: AssetItem;
 }
-
 
 export interface ConditionsResponse {
   conditions: string[];
@@ -1824,8 +1788,6 @@ const normalizeQuantity = (
   return Math.floor(numberValue);
 };
 
-
-
 const normalizeCondition = (value?: string | null): string | undefined => {
   const text = String(value || "").trim();
   return text || undefined;
@@ -1867,12 +1829,10 @@ const getPayloadQuantity = (payload: {
   return normalizeQuantity(payload.quantity ?? rawData.quantity);
 };
 
-
-
-type FixedAssetImageSlot ="main" | "plate" | "details" | "odometer" | "brand";
+type FixedAssetImageSlot = "main" | "plate" | "details" | "odometer" | "brand";
 
 const createEmptyAssetImages = (): AssetImagesInput => ({
-   main: null,
+  main: null,
   plate: null,
   details: null,
   odometer: null,
@@ -1988,9 +1948,7 @@ const resolveStructuredAssetImages = async (
       resolved.push(...uploadedBatch);
     }
 
-    return resolved.filter((media): media is AssetMediaInput =>
-      Boolean(media),
-    );
+    return resolved.filter((media): media is AssetMediaInput => Boolean(media));
   };
 
   const resolvedOther = await uploadMediaList(normalized.other);
@@ -2022,67 +1980,47 @@ export const projectContentApi = {
       },
     }),
 
-
-
-    getProjectEmployers: (projectId: string) =>
-  request<EmployersResponse>(
-    `/projects/${projectId}/assets/employers`,
-    {
+  getProjectEmployers: (projectId: string) =>
+    request<EmployersResponse>(`/projects/${projectId}/assets/employers`, {
       method: "GET",
-    },
-  ),
+    }),
 
   getProjectConditions: (projectId: string) =>
     request<ConditionsResponse>(`/projects/${projectId}/assets/conditions`, {
       method: "GET",
     }),
 
+  getProjectAssetLocations: (projectId: string, parent?: string | null) => {
+    const params = new URLSearchParams();
 
-getProjectAssetLocations: (
-  projectId: string,
-  parent?: string | null,
-) => {
-  const params = new URLSearchParams();
+    if (parent !== undefined) {
+      params.set("parent", parent ?? "");
+    }
 
-  if (parent !== undefined) {
-    params.set("parent", parent ?? "");
-  }
+    const qs = params.toString();
 
-  const qs = params.toString();
+    return request<AssetLocationsResponse>(
+      `/projects/${projectId}/assets/locations${qs ? `?${qs}` : ""}`,
+      {
+        method: "GET",
+      },
+    );
+  },
 
-  return request<AssetLocationsResponse>(
-    `/projects/${projectId}/assets/locations${qs ? `?${qs}` : ""}`,
-    {
-      method: "GET",
-    },
-  );
-},
+  getRecentAssets: (projectId: string, page = 1, limit = 10) => {
+    const params = new URLSearchParams();
 
-getRecentAssets: (
-  projectId: string,
-  page = 1,
-  limit = 10,
-) => {
-  const params =
-    new URLSearchParams();
+    params.set("page", String(page));
 
-  params.set(
-    "page",
-    String(page),
-  );
+    params.set("limit", String(limit));
 
-  params.set(
-    "limit",
-    String(limit),
-  );
-
-  return request<RecentAssetsResponse>(
-    `/projects/${projectId}/assets/recent?${params.toString()}`,
-    {
-      method: "GET",
-    },
-  );
-},
+    return request<RecentAssetsResponse>(
+      `/projects/${projectId}/assets/recent?${params.toString()}`,
+      {
+        method: "GET",
+      },
+    );
+  },
 
   createAsset: async (payload: {
     projectId: string;
@@ -2091,19 +2029,19 @@ getRecentAssets: (
     employer?: string | null;
 
     categoryId?: string | null;
-category?: string | null;
+    category?: string | null;
 
-typeId?: string | null;
-type?: string | null;
+    typeId?: string | null;
+    type?: string | null;
 
-nameId?: string | null;
+    nameId?: string | null;
     parent?: string | null;
     folderId?: string | null;
 
     rawData?: Record<string, any> | null;
-   normalizedData?: Record<string, any> | null;
+    normalizedData?: Record<string, any> | null;
 
-newAssetLocation?: string | null;
+    newAssetLocation?: string | null;
     quantity?: number | string | null;
 
     images?: AssetImagesInput;
@@ -2147,22 +2085,14 @@ newAssetLocation?: string | null;
     const rawData = normalizeRawData(payload.rawData);
 
     const quantity = getPayloadQuantity(payload);
-   const finalRawData = {
-  ...rawData,
-  ...(quantity !== undefined
-    ? { quantity }
-    : {}),
-};
+    const finalRawData = {
+      ...rawData,
+      ...(quantity !== undefined ? { quantity } : {}),
+    };
 
-const normalizedData =
-  normalizeNormalizedData(
-    payload.normalizedData,
-  );
+    const normalizedData = normalizeNormalizedData(payload.normalizedData);
 
-const newAssetLocation =
-  normalizeAssetLocation(
-    payload.newAssetLocation,
-  );
+    const newAssetLocation = normalizeAssetLocation(payload.newAssetLocation);
 
     return request<CreateAssetResponse>(
       `/projects/${payload.projectId}/assets`,
@@ -2171,19 +2101,17 @@ const newAssetLocation =
 
         body: {
           name: payload.name,
-          client_code:
-  payload.client_code?.trim() || null,
+          client_code: payload.client_code?.trim() || null,
 
-employer:
-  payload.employer?.trim() || null,
+          employer: payload.employer?.trim() || null,
           parent: resolvedParentSubProjectId,
           categoryId: payload.categoryId?.trim() || null,
-category: payload.category?.trim() || null,
+          category: payload.category?.trim() || null,
 
-typeId: payload.typeId?.trim() || null,
-type: payload.type?.trim() || null,
+          typeId: payload.typeId?.trim() || null,
+          type: payload.type?.trim() || null,
 
-nameId: payload.nameId?.trim() || null,
+          nameId: payload.nameId?.trim() || null,
 
           condition: normalizeCondition(payload.condition),
           assetType: normalizeAssetType(payload.assetType) ?? "other",
@@ -2192,8 +2120,7 @@ nameId: payload.nameId?.trim() || null,
 
           normalizedData,
 
-newAssetLocation:
-  newAssetLocation ?? null,
+          newAssetLocation: newAssetLocation ?? null,
           quantity,
           rawData: finalRawData,
 
@@ -2261,37 +2188,31 @@ newAssetLocation:
       body: { isDone },
     }),
 
-markAssetUsed: (
-  projectId: string,
-  assetId: string,
-) =>
-  request(
-    `/projects/${projectId}/assets/${assetId}/used`,
-    {
+  markAssetUsed: (projectId: string, assetId: string) =>
+    request(`/projects/${projectId}/assets/${assetId}/used`, {
       method: "PATCH",
-    },
-  ),
+    }),
 
   updateAsset: async (payload: {
     assetId: string;
     projectId: string;
     name?: string | null;
 
-      client_code?: string | null;
-  employer?: string | null;
+    client_code?: string | null;
+    employer?: string | null;
 
-     categoryId?: string | null;
-  category?: string | null;
+    categoryId?: string | null;
+    category?: string | null;
 
-  typeId?: string | null;
-  type?: string | null;
+    typeId?: string | null;
+    type?: string | null;
 
-  nameId?: string | null;
+    nameId?: string | null;
 
     rawData?: Record<string, any> | null;
     normalizedData?: Record<string, any> | null;
 
-newAssetLocation?: string | null;
+    newAssetLocation?: string | null;
     quantity?: number | string | null;
 
     images?: AssetImagesInput;
@@ -2313,12 +2234,9 @@ newAssetLocation?: string | null;
     isPresent?: boolean;
   }) => {
     const resolvedImages =
-  payload.images === undefined
-    ? undefined
-    : await resolveStructuredAssetImages(
-        payload.images,
-        payload.projectId,
-      );
+      payload.images === undefined
+        ? undefined
+        : await resolveStructuredAssetImages(payload.images, payload.projectId);
 
     const localVoiceNotes = getLocalUploadFiles(payload.voiceNotes);
     const uploadedVoiceNotes = await uploadFilesInBatches(
@@ -2332,59 +2250,48 @@ newAssetLocation?: string | null;
       2,
     );
 
-   
-
     const quantity = getPayloadQuantity(payload);
-const rawData =
-  payload.rawData === undefined
-    ? undefined
-    : normalizeRawData(
-        payload.rawData,
-      );
+    const rawData =
+      payload.rawData === undefined
+        ? undefined
+        : normalizeRawData(payload.rawData);
 
-const finalRawData =
-  rawData === undefined
-    ? undefined
-    : {
-        ...rawData,
-        ...(quantity !== undefined
-          ? { quantity }
-          : {}),
-      };
+    const finalRawData =
+      rawData === undefined
+        ? undefined
+        : {
+            ...rawData,
+            ...(quantity !== undefined ? { quantity } : {}),
+          };
 
-const normalizedData =
-  payload.normalizedData === undefined
-    ? undefined
-    : normalizeNormalizedData(
-        payload.normalizedData,
-      );
+    const normalizedData =
+      payload.normalizedData === undefined
+        ? undefined
+        : normalizeNormalizedData(payload.normalizedData);
 
-const newAssetLocation =
-  normalizeAssetLocation(
-    payload.newAssetLocation,
-  );
+    const newAssetLocation = normalizeAssetLocation(payload.newAssetLocation);
 
     return request<UpdateAssetResponse>(`/projects/assets/${payload.assetId}`, {
       method: "PATCH",
       body: {
         name: payload.name,
         client_code:
-  payload.client_code === undefined
-    ? undefined
-    : payload.client_code?.trim() || null,
+          payload.client_code === undefined
+            ? undefined
+            : payload.client_code?.trim() || null,
 
-employer:
-  payload.employer === undefined
-    ? undefined
-    : payload.employer?.trim() || null,
+        employer:
+          payload.employer === undefined
+            ? undefined
+            : payload.employer?.trim() || null,
 
         categoryId: payload.categoryId,
-category: payload.category,
+        category: payload.category,
 
-typeId: payload.typeId,
-type: payload.type,
+        typeId: payload.typeId,
+        type: payload.type,
 
-nameId: payload.nameId,
+        nameId: payload.nameId,
 
         condition: normalizeCondition(payload.condition),
         assetType: normalizeAssetType(payload.assetType),
@@ -2392,7 +2299,7 @@ nameId: payload.nameId,
 
         normalizedData,
 
-newAssetLocation,
+        newAssetLocation,
         quantity,
         rawData: finalRawData,
 
@@ -2490,8 +2397,7 @@ export interface TransactionBuildingCondition {
   otherText?: string | null;
 }
 
-export interface SearchCompanyTransactionsResponse
-  extends PaginatedCompanyTransactionsResponse {}
+export interface SearchCompanyTransactionsResponse extends PaginatedCompanyTransactionsResponse {}
 
 export interface TransactionAvailableServices {
   electricity?: boolean;
