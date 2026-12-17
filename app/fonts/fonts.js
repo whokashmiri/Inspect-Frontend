@@ -9,7 +9,7 @@ import {
   Poppins_700Bold,
   Poppins_800ExtraBold,
   Poppins_900Black,
-} from '@expo-google-fonts/poppins';
+} from "@expo-google-fonts/poppins";
 
 import {
   Inter_100Thin,
@@ -21,7 +21,7 @@ import {
   Inter_700Bold,
   Inter_800ExtraBold,
   Inter_900Black,
-} from '@expo-google-fonts/inter';
+} from "@expo-google-fonts/inter";
 
 // Export a centralized font object
 const fonts = {

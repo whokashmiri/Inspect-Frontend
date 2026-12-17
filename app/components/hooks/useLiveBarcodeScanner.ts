@@ -14,7 +14,6 @@ function mapCodeToType(code: Code): "qr" | "barcode" {
 export function useLiveBarcodeScanner({ enabled, onDetected }: Params) {
   const lastValueRef = useRef<string | null>(null);
   const lastTimeRef = useRef<number>(0);
-
   const codeScanner = useCodeScanner({
     codeTypes: [
       "qr",
@@ -52,5 +51,8 @@ export function useLiveBarcodeScanner({ enabled, onDetected }: Params) {
     },
   });
 
-  return useMemo(() => (enabled ? codeScanner : undefined), [enabled, codeScanner]);
+  return useMemo(
+    () => (enabled ? codeScanner : undefined),
+    [enabled, codeScanner],
+  );
 }

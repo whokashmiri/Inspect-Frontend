@@ -8,7 +8,6 @@ export const BASE_URL =
   process.env.EXPO_PUBLIC_API_URL ?? "https://api.167.71.231.64.nip.io/api/v1";
 
 // export const BASE_URL = process.env.EXPO_PUBLIC_API_URL;
-
 // console.log("[API BASE URL]", BASE_URL);
 
 const TOKEN_KEY = "auth.accessToken";
@@ -18,7 +17,6 @@ const REFRESH_KEY = "auth.refreshToken";
 export const tokenStore = {
   getToken: () => SecureStore.getItemAsync(TOKEN_KEY),
   setToken: (t: string) => SecureStore.setItemAsync(TOKEN_KEY, t),
-
   getRefreshToken: () => SecureStore.getItemAsync(REFRESH_KEY),
   setRefreshToken: (t: string) => SecureStore.setItemAsync(REFRESH_KEY, t),
 
@@ -116,10 +114,8 @@ export async function request<T>(
       if (!refreshToken) throw new Error("No refresh token");
 
       const newTokens = await authApi.refreshToken(refreshToken);
-
       await tokenStore.setToken(newTokens.accessToken);
       await tokenStore.setRefreshToken(newTokens.refreshToken);
-
       return request<T>(path, { method, body, auth }, false);
     } catch {
       await tokenStore.clear();
@@ -347,16 +343,16 @@ export async function loginAndSave(username: string, password: string) {
       hasRefreshToken: !!res?.tokens?.refreshToken,
     });
 
-    console.log("[loginAndSave] saving access token");
+    // console.log("[loginAndSave] saving access token");
 
     await tokenStore.setToken(res.tokens.accessToken);
 
-    console.log("[loginAndSave] access token saved");
+    // console.log("[loginAndSave] access token saved");
 
     if (res.tokens.refreshToken) {
       await tokenStore.setRefreshToken(res.tokens.refreshToken);
 
-      console.log("[loginAndSave] refresh token saved");
+      // console.log("[loginAndSave] refresh token saved");
     }
 
     return res;
@@ -553,9 +549,7 @@ export interface Project {
   inspectionMapUrl?: string;
   inspectionDate?: string | null;
   inspectorFiles?: InspectorFile[];
-
   locations?: ProjectLocation[];
-
   syncVersion?: number;
   lastSyncedChangeAt?: string | null;
 }

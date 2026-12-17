@@ -53,7 +53,6 @@ export function insertScan(scan: ExtractedScanResult) {
       createdAt,
     ]
   );
-
   return { id, ...scan, createdAt };
 }
 

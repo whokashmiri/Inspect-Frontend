@@ -191,13 +191,15 @@
     "searchCity": "Search city, e.g. Dammam"
   },
 
-    "location": {
-    "location": "الموقع",
-    "locations": "المواقع",
-    "noLocationsFound": "لم يتم العثور على مواقع",
-    "noAddress": "لا يوجد عنوان",
-    "noPhoneNumbers": "لا توجد أرقام هاتف"
+   "location": {
+    "location": "Location",
+    "locations": "Locations",
+    "noLocationsFound": "No locations found",
+    "noAddress": "No address",
+    "noPhoneNumbers": "No phone numbers"
   },
+
+
 
    "workMode": {
     "workOfflineTitle": "Work offline?",

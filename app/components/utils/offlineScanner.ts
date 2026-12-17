@@ -155,14 +155,10 @@ function buildOutputText(params: {
 
   const structuredText = dedupeStrings(parts).join("\n").trim();
   const cleanRawText = rawText.trim();
-
-  // If there is meaningful OCR text, keep it too.
-  // This helps for receipts, invoices, labels, and A4 paper content.
   const hasMeaningfulRawText =
     cleanRawText.length >= 20 || cleanRawText.split(/\s+/).length >= 4;
 
   if (structuredText && hasMeaningfulRawText) {
-    // Avoid duplicating when OCR is basically the same as one short scanned value
     if (normalizeForCompare(cleanRawText) === normalizeForCompare(structuredText)) {
       return structuredText;
     }
@@ -206,7 +202,6 @@ export function extractOdometerCandidates(
 
   const strongMatches = new Set<string>();
   const genericMatches = new Set<string>();
-
   const rangePattern = new RegExp(`\\b\\d{${minDigits},${maxDigits}}\\b`, "g");
   const strongHintPattern =
     /\b(odo|odometer|mileage|km|kms|kilometer|kilometers|kilometre|kilometres)\b/i;

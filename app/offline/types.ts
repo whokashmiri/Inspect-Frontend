@@ -1,5 +1,3 @@
-
-
 //offline/types.ts
 export type OfflineAction =
   | "createProject"
@@ -11,7 +9,7 @@ export type OfflineAction =
 
 export interface PendingItem {
   id: string;
-  
+
   type: OfflineAction;
   payload: Record<string, any>;
   projectId?: string;
@@ -60,15 +58,10 @@ export interface CachedCompany {
   [key: string]: any;
 }
 
-
-export type AppRole =
-  | "Manager"
-  | "Inspector"
-  | "Valuator"
-  | "company_admin";
+export type AppRole = "Manager" | "Inspector" | "Valuator" | "company_admin";
 
 export interface CachedUser {
-  // user?:string,
+  user?: string;
   id: string;
   username: string;
   companyName?: string | null;
@@ -77,7 +70,6 @@ export interface CachedUser {
   [key: string]: any;
 }
 
-
 export interface OfflineSessionMeta {
   userId: string;
   username: string;
@@ -85,7 +77,3 @@ export interface OfflineSessionMeta {
   offlineAllowedUntil: number;
   selectedCompanyId?: string | null;
 }
-
-
-
-

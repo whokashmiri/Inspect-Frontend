@@ -44,7 +44,7 @@ export async function markProjectNeedsSync(projectId: string) {
     projectId,
     syncVersion: getProjectLocalVersion(
       downloadedProject,
-      localState?.syncVersion
+      localState?.syncVersion,
     ),
     needsSync: true,
     lastSyncAt: localState?.lastSyncAt || null,
@@ -70,7 +70,7 @@ export async function syncSingleProject(
   projectId: string,
   options: {
     uploadPendingFirst?: boolean;
-  } = {}
+  } = {},
 ) {
   if (!projectId) return;
 
@@ -90,20 +90,20 @@ export async function syncSingleProject(
     }
 
     if (options.uploadPendingFirst !== false) {
-  const queueResult = await syncQueue();
+      const queueResult = await syncQueue();
 
-  if (queueResult.failed > 0 || queueResult.pending > 0) {
-    await markProjectNeedsSync(projectId);
-    return;
-  }
-}
+      if (queueResult.failed > 0 || queueResult.pending > 0) {
+        await markProjectNeedsSync(projectId);
+        return;
+      }
+    }
 
     const localState = await getProjectSyncState(projectId);
     const downloadedProject = await getDownloadedProject(projectId);
 
     const localVersion = getProjectLocalVersion(
       downloadedProject,
-      localState?.syncVersion
+      localState?.syncVersion,
     );
 
     const manifest = await projectApi.offlineManifest(projectId);
@@ -183,19 +183,19 @@ export async function syncAssignedProjects(projects: Project[]) {
 
   const queueResult = await syncQueue();
 
-if (queueResult.failed > 0 || queueResult.pending > 0) {
-  for (const project of projects || []) {
-    await markProjectNeedsSync(project.id);
+  if (queueResult.failed > 0 || queueResult.pending > 0) {
+    for (const project of projects || []) {
+      await markProjectNeedsSync(project.id);
+    }
+
+    return;
   }
 
-  return;
-}
-
-for (const project of projects || []) {
-  await syncSingleProject(project.id, {
-    uploadPendingFirst: false,
-  });
-}
+  for (const project of projects || []) {
+    await syncSingleProject(project.id, {
+      uploadPendingFirst: false,
+    });
+  }
 }
 
 export async function syncAssignedProjectsFromApi() {

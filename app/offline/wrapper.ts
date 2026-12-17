@@ -17,8 +17,6 @@ import { isManualOfflineMode } from "./connectivityMode";
 
 import * as Crypto from "expo-crypto";
 
-
-
 type OfflineMediaItem = {
   uri?: string;
   [key: string]: any;
@@ -35,7 +33,7 @@ type OfflineAssetImages = {
 };
 
 function flattenOfflineAssetImages(
-  images?: OfflineAssetImages | OfflineMediaItem[] | null
+  images?: OfflineAssetImages | OfflineMediaItem[] | null,
 ): OfflineMediaItem[] {
   if (!images) return [];
 
@@ -86,14 +84,8 @@ function isLocalMediaUri(uri: unknown): uri is string {
   );
 }
 
-function extractLocalMediaUris(
-  payload: any,
-  type: OfflineAction
-): string[] {
-  if (
-    (type !== "createAsset" && type !== "updateAsset") ||
-    !payload
-  ) {
+function extractLocalMediaUris(payload: any, type: OfflineAction): string[] {
+  if ((type !== "createAsset" && type !== "updateAsset") || !payload) {
     return [];
   }
 
@@ -102,9 +94,7 @@ function extractLocalMediaUris(
     .filter(isLocalMediaUri);
 
   const voiceUris = (
-    Array.isArray(payload.voiceNotes)
-      ? payload.voiceNotes
-      : []
+    Array.isArray(payload.voiceNotes) ? payload.voiceNotes : []
   )
     .map((item: any) => item?.uri)
     .filter(isLocalMediaUri);
@@ -115,7 +105,6 @@ function shouldPersistMedia(type: OfflineAction) {
   return type === "createAsset" || type === "updateAsset";
 }
 
-
 async function markProjectNeedsSync(projectId?: string) {
   if (!projectId) return;
 
@@ -124,7 +113,7 @@ async function markProjectNeedsSync(projectId?: string) {
 
   const syncVersion = Math.max(
     Number(existingState?.syncVersion || 0),
-    Number(downloadedProject?.syncVersion || 0)
+    Number(downloadedProject?.syncVersion || 0),
   );
 
   await saveProjectSyncState({
@@ -141,15 +130,14 @@ export async function safeApiCall<T>(
     type: OfflineAction;
     projectId?: string;
     localMediaUris?: string[];
-  }
+  },
 ): Promise<T | OfflineResult> {
   await initStorage();
 
   const state = await NetInfo.fetch();
 
   const hasInternet =
-    state.isConnected === true &&
-    state.isInternetReachable !== false;
+    state.isConnected === true && state.isInternetReachable !== false;
 
   const manualOffline = isManualOfflineMode();
 
@@ -176,12 +164,11 @@ export async function safeApiCall<T>(
   }
 
   const cachedUser = await getCachedUser();
-  const canUseOffline =
-    !!cachedUser && (await isOfflineSessionValid());
+  const canUseOffline = !!cachedUser && (await isOfflineSessionValid());
 
   if (!canUseOffline) {
     throw new Error(
-      "Offline session is not available. Please reconnect and sign in again."
+      "Offline session is not available. Please reconnect and sign in again.",
     );
   }
 
@@ -189,24 +176,20 @@ export async function safeApiCall<T>(
   let pendingType = options.type;
   let payloadForQueue = fallbackPayload;
 
-  const assetId = String(
-    fallbackPayload?.assetId || ""
-  );
+  const assetId = String(fallbackPayload?.assetId || "");
 
   const isLocalAssetId =
-    assetId.startsWith("offline_") ||
-    assetId.includes("-");
+    assetId.startsWith("offline_") || assetId.includes("-");
 
   /*
    * When updating an asset that already has a pending queue item,
    * reuse that item rather than adding another pending operation.
    */
   if (options.type === "updateAsset" && assetId) {
-    const existingPending =
-      await getPendingAssetItem(
-        assetId,
-        options.projectId
-      );
+    const existingPending = await getPendingAssetItem(
+      assetId,
+      options.projectId,
+    );
 
     if (existingPending) {
       localId = existingPending.id;
@@ -243,17 +226,11 @@ export async function safeApiCall<T>(
     }
   }
 
-  const payloadToSave =
-    shouldPersistMedia(pendingType)
-      ? await persistOfflineMediaPayload(
-          payloadForQueue
-        )
-      : payloadForQueue;
+  const payloadToSave = shouldPersistMedia(pendingType)
+    ? await persistOfflineMediaPayload(payloadForQueue)
+    : payloadForQueue;
 
-  const pending: Omit<
-    PendingItem,
-    "status" | "retryCount" | "lastAttempt"
-  > = {
+  const pending: Omit<PendingItem, "status" | "retryCount" | "lastAttempt"> = {
     id: localId,
     type: pendingType,
     payload: payloadToSave,
@@ -261,18 +238,13 @@ export async function safeApiCall<T>(
 
     localMediaUris:
       options.localMediaUris ??
-      extractLocalMediaUris(
-        payloadToSave,
-        pendingType
-      ),
+      extractLocalMediaUris(payloadToSave, pendingType),
 
     createdAt: Date.now(),
   };
 
   await savePending(pending);
-  await markProjectNeedsSync(
-    options.projectId
-  );
+  await markProjectNeedsSync(options.projectId);
 
   return {
     offline: true,
@@ -283,10 +255,10 @@ export async function safeApiCall<T>(
   };
 }
 export function useSafeApiCall() {
-  return async <T,>(
+  return async <T>(
     apiFn: () => Promise<T>,
     fallbackPayload: any,
-    options: Parameters<typeof safeApiCall>[2]
+    options: Parameters<typeof safeApiCall>[2],
   ): Promise<T | OfflineResult> => {
     return safeApiCall(apiFn, fallbackPayload, options);
   };

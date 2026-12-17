@@ -52,10 +52,8 @@ import { isManualOfflineMode } from "../offline/connectivityMode";
 export type PickedAssetCategory = {
   categoryId: string;
   category: string;
-
   typeId: string;
   type: string;
-
   nameId: string;
   name: string;
   recentKey?: string;
@@ -70,7 +68,6 @@ type AssetGalleryScreenProps = {
 };
 type EditorField = "category" | "type" | "name" | null;
 type PickerMode = "category" | "type" | null;
-
 type SelectionSource = "taxonomy" | "recent" | null;
 type AssetEditorMode = "add" | "recent";
 
@@ -89,10 +86,8 @@ const BACKGROUND = "#F6F7FA";
 const UNKNOWN_ASSET: PickedAssetCategory = {
   categoryId: "unknown",
   category: "",
-
   typeId: "unknown",
   type: "",
-
   nameId: "unknown",
   name: "Unknown",
 };
@@ -155,17 +150,11 @@ const getAvatarColor = (name?: string | null) => {
 
 const recentAssetToPick = (asset: RecentAssetEntry): PickedAssetCategory => ({
   categoryId: asset.categoryId || "unknown",
-
   category: asset.category || "Unknown",
-
   typeId: asset.typeId || "unknown",
-
   type: asset.type || "Unknown",
-
   nameId: asset.nameId || "unknown",
-
   name: asset.name || "Unknown",
-
   recentKey: asset.recentKey,
 });
 
@@ -205,12 +194,6 @@ const getRecentAssetImages = (asset: RecentAssetEntry): RecentViewerItem[] => {
     return [];
   }
 
-  /*
-   * Main MUST stay first.
-   *
-   * The viewer therefore always opens
-   * on the main image.
-   */
   const source: AssetImageItem[] = [
     images.main,
     images.details,
@@ -223,7 +206,6 @@ const getRecentAssetImages = (asset: RecentAssetEntry): RecentViewerItem[] => {
   ].filter((item): item is AssetImageItem => Boolean(item));
 
   const seen = new Set<string>();
-
   const result: RecentViewerItem[] = [];
 
   source.forEach((item, index) => {
@@ -241,7 +223,6 @@ const getRecentAssetImages = (asset: RecentAssetEntry): RecentViewerItem[] => {
 
     result.push({
       key: item.id || item.publicId || `${asset.recentKey}-${index}-${url}`,
-
       url,
     });
   });
@@ -355,57 +336,42 @@ export default function AssetGalleryScreen({
   const { t, i18n } = useTranslation();
   const { width: screenWidth } = useWindowDimensions();
   const isOnline = useIsOnline();
-
   const shouldUseOffline = !isOnline || isManualOfflineMode();
-
   const [categories, setCategories] = useState<AssetCategoryItem[]>([]);
   const [types, setTypes] = useState<AssetTypeItem[]>([]);
   const [names, setNames] = useState<AssetNameItem[]>([]);
   const [featuredNameIds, setFeaturedNameIds] = useState<string[]>([]);
-
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
   const [recentAssets, setRecentAssets] = useState<RecentAssetEntry[]>([]);
-
   const [recentExpanded, setRecentExpanded] = useState(true);
-
   const [suggestedExpanded, setSuggestedExpanded] = useState(true);
-
   const [recentTotal, setRecentTotal] = useState(0);
   const [recentVisibleCount, setRecentVisibleCount] =
     useState(RECENT_PAGE_SIZE);
-
   const [selectedRecentAssetId, setSelectedRecentAssetId] = useState<
     string | null
   >(null);
-
   const [editingRecentAsset, setEditingRecentAsset] =
     useState<RecentAssetEntry | null>(null);
-
   const [creatingTaxonomy, setCreatingTaxonomy] = useState(false);
-
   const [recentViewerAsset, setRecentViewerAsset] =
     useState<RecentAssetEntry | null>(null);
   const [recentViewerIndex, setRecentViewerIndex] = useState(0);
-
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(
     null,
   );
   const [selectedTypeId, setSelectedTypeId] = useState<string | null>(null);
   const [selectedNameId, setSelectedNameId] = useState<string | null>(null);
   const [selectionSource, setSelectionSource] = useState<SelectionSource>(null);
-
   const [searchQuery, setSearchQuery] = useState("");
   const [favoriteNameIds, setFavoriteNameIds] = useState<Set<string>>(
     new Set(),
   );
   const [favoritesOnly, setFavoritesOnly] = useState(false);
-
   const [pickerMode, setPickerMode] = useState<PickerMode>(null);
   const [pickerSearch, setPickerSearch] = useState("");
-
   const [showAddCategory, setShowAddCategory] = useState(false);
   const [newCategoryText, setNewCategoryText] = useState("");
   const [editingCategoryId, setEditingCategoryId] = useState<string | null>(
@@ -426,28 +392,23 @@ export default function AssetGalleryScreen({
 
   const [editingNameId, setEditingNameId] = useState<string | null>(null);
   const [editingNameText, setEditingNameText] = useState("");
-
   const [addAssetModalOpen, setAddAssetModalOpen] = useState(false);
   const [assetEditorMode, setAssetEditorMode] =
     useState<AssetEditorMode>("add");
   const [addCategoryText, setAddCategoryText] = useState("");
   const [addTypeText, setAddTypeText] = useState("");
   const [addAssetNameText, setAddAssetNameText] = useState("");
-
   const categoryInputRef = useRef<TextInput>(null);
   const typeInputRef = useRef<TextInput>(null);
   const nameInputRef = useRef<TextInput>(null);
   const mainListRef = useRef<FlatList<AssetNameItem>>(null);
-
   const addModalScrollRef = useRef<ScrollView>(null);
-
   const [focusedEditorField, setFocusedEditorField] =
     useState<EditorField>(null);
 
   const [categoryDropdownOpen, setCategoryDropdownOpen] = useState(false);
   const [typeDropdownOpen, setTypeDropdownOpen] = useState(false);
   const [nameDropdownOpen, setNameDropdownOpen] = useState(false);
-
   const selectedCategory = useMemo(
     () => categories.find((item) => item.id === selectedCategoryId) ?? null,
     [categories, selectedCategoryId],
@@ -514,7 +475,6 @@ export default function AssetGalleryScreen({
     }
 
     const result = await assetCategoryApi.createCategory(label);
-
     const category = result.category;
 
     setCategories((prev) => {
@@ -565,7 +525,6 @@ export default function AssetGalleryScreen({
 
       return [type, ...prev];
     });
-
     return type;
   };
 
@@ -596,58 +555,46 @@ export default function AssetGalleryScreen({
     }
 
     const result = await assetCategoryApi.createName(typeId, label);
-
     const name = result.name;
 
     setNames((prev) => {
       if (prev.some((item) => item.id === name.id)) {
         return prev;
       }
-
       return [name, ...prev];
     });
-
     return name;
   };
 
   const resetTransientState = () => {
     setPickerMode(null);
     setPickerSearch("");
-
     setShowAddCategory(false);
     setNewCategoryText("");
     setEditingCategoryId(null);
     setEditingCategoryText("");
-
     setShowAddType(false);
     setNewTypeText("");
     setEditingTypeId(null);
     setEditingTypeText("");
-
     setEditingNameId(null);
     setEditingNameText("");
-
     setAddAssetModalOpen(false);
     setAssetEditorMode("add");
     setAddCategoryText("");
     setAddTypeText("");
     setAddAssetNameText("");
-
     setSearchQuery("");
     setFavoritesOnly(false);
-
     setSelectedCategoryId(null);
     setSelectedTypeId(null);
     setSelectedNameId(null);
     setSelectionSource(null);
     setSelectedRecentAssetId(null);
-
     setRecentViewerAsset(null);
     setRecentViewerIndex(0);
-
     setRecentExpanded(true);
     setSuggestedExpanded(true);
-
     // setRecentTotal(0);
     setRecentVisibleCount(RECENT_PAGE_SIZE);
     setEditingRecentAsset(null);
@@ -660,15 +607,11 @@ export default function AssetGalleryScreen({
     names?: AssetNameItem[];
   }) => {
     const loadedCategories = result?.categories ?? [];
-
     const loadedTypes = result?.types ?? [];
-
     const loadedNames = result?.names ?? [];
-
     setCategories(loadedCategories);
     setTypes(loadedTypes);
     setNames(loadedNames);
-
     setFeaturedNameIds(createRandomFeaturedIds(loadedNames, 10));
   };
 
@@ -691,14 +634,11 @@ export default function AssetGalleryScreen({
           setTypes([]);
           setNames([]);
           setFeaturedNameIds([]);
-
           setError(t("assetCategory.errorOfflineUnavailable"));
-
           return;
         }
 
         applyTaxonomyData(cached);
-
         return;
       }
 
@@ -711,9 +651,7 @@ export default function AssetGalleryScreen({
 
         void saveAssetTaxonomyOffline({
           categories: result?.categories ?? [],
-
           types: result?.types ?? [],
-
           names: result?.names ?? [],
         });
       } catch (onlineError) {
@@ -730,7 +668,6 @@ export default function AssetGalleryScreen({
 
         if (cached) {
           applyTaxonomyData(cached);
-
           return;
         }
 
@@ -757,19 +694,15 @@ export default function AssetGalleryScreen({
     if (!projectId) {
       setRecentAssets([]);
       setRecentTotal(0);
-
       return;
     }
 
     try {
       const assets = await getRecentAssets(projectId);
-
       setRecentAssets(assets);
-
       setRecentTotal(assets.length);
     } catch (error) {
       console.warn("[AssetGallery] Could not load local recent assets", error);
-
       setRecentAssets([]);
       setRecentTotal(0);
     }
@@ -863,7 +796,6 @@ export default function AssetGalleryScreen({
 
   const filteredRecentAssets = useMemo(() => {
     const query = normalizeText(searchQuery);
-
 
     const validRecent = recentAssets.filter(
       (item) => item.status === "saved" && !!getRecentAssetMainImageUrl(item),
@@ -1089,12 +1021,10 @@ export default function AssetGalleryScreen({
 
     setPickerMode(mode);
     setPickerSearch("");
-
     setEditingCategoryId(null);
     setEditingCategoryText("");
     setEditingTypeId(null);
     setEditingTypeText("");
-
     setShowAddCategory(false);
     setNewCategoryText("");
     setShowAddType(false);
@@ -1104,12 +1034,10 @@ export default function AssetGalleryScreen({
   const closePicker = () => {
     setPickerMode(null);
     setPickerSearch("");
-
     setEditingCategoryId(null);
     setEditingCategoryText("");
     setEditingTypeId(null);
     setEditingTypeText("");
-
     setShowAddCategory(false);
     setNewCategoryText("");
     setShowAddType(false);
@@ -1155,16 +1083,13 @@ export default function AssetGalleryScreen({
       }
 
       await handleEditorAddCategory();
-
       return;
     }
 
     setCategoryDropdownOpen(false);
     setTypeDropdownOpen(false);
     setNameDropdownOpen(false);
-
     setFocusedEditorField("category");
-
     requestAnimationFrame(() => {
       categoryInputRef.current?.focus();
     });
@@ -1173,7 +1098,6 @@ export default function AssetGalleryScreen({
   const handleTypeAction = async () => {
     if (!editorSelectedCategory) {
       setFocusedEditorField("category");
-
       requestAnimationFrame(() => {
         categoryInputRef.current?.focus();
       });
@@ -1187,16 +1111,13 @@ export default function AssetGalleryScreen({
       }
 
       await handleEditorAddType();
-
       return;
     }
 
     setCategoryDropdownOpen(false);
     setTypeDropdownOpen(false);
     setNameDropdownOpen(false);
-
     setFocusedEditorField("type");
-
     requestAnimationFrame(() => {
       typeInputRef.current?.focus();
     });
@@ -1212,16 +1133,13 @@ export default function AssetGalleryScreen({
       }
 
       await handleEditorAddName();
-
       return;
     }
 
     setCategoryDropdownOpen(false);
     setTypeDropdownOpen(false);
     setNameDropdownOpen(false);
-
     setFocusedEditorField("name");
-
     requestAnimationFrame(() => {
       nameInputRef.current?.focus();
     });
@@ -1238,27 +1156,15 @@ export default function AssetGalleryScreen({
       setCreatingTaxonomy(true);
 
       const category = await createCategoryValue(label);
-
       setSelectionSource("taxonomy");
-
       setSelectedRecentAssetId(null);
-
       setSelectedCategoryId(category.id);
-
       setSelectedTypeId(null);
       setSelectedNameId(null);
-
       setNewCategoryText("");
       setShowAddCategory(false);
-
-      /*
-       * Automatically continue
-       * Category -> Type.
-       */
       setPickerMode("type");
-
       setPickerSearch("");
-
       setShowAddType(true);
       setNewTypeText("");
     } catch (error) {
@@ -1303,45 +1209,29 @@ export default function AssetGalleryScreen({
 
     try {
       setCreatingTaxonomy(true);
-
       const type = await createTypeValue(selectedCategoryId, label);
-
       setSelectionSource("taxonomy");
-
       setSelectedRecentAssetId(null);
-
       setSelectedTypeId(type.id);
-
       setSelectedNameId(null);
-
       setNewTypeText("");
       setShowAddType(false);
-
       const category = categories.find(
         (item) => item.id === selectedCategoryId,
       );
 
       setPickerMode(null);
-
       setAddCategoryText(category?.label || "");
-
       setAddTypeText(type.label);
-
       setAddAssetNameText("");
-
       setCategoryDropdownOpen(false);
       setTypeDropdownOpen(false);
       setNameDropdownOpen(true);
-
       setFocusedEditorField("name");
-
       setAssetEditorMode("add");
-
       setAddAssetModalOpen(true);
-
       setTimeout(() => {
         nameInputRef.current?.focus();
-
         addModalScrollRef.current?.scrollToEnd({
           animated: true,
         });
@@ -1382,16 +1272,10 @@ export default function AssetGalleryScreen({
     }
 
     setEditingNameId(item.id);
-
     setEditingNameText(item.label);
-
     const index = displayedNames.findIndex((row) => row.id === item.id);
 
     if (index >= 0) {
-      /*
-       * Wait until keyboard resize has
-       * happened before scrolling.
-       */
       setTimeout(() => {
         mainListRef.current?.scrollToIndex({
           index,
@@ -1507,15 +1391,12 @@ export default function AssetGalleryScreen({
   const closeAssetEditor = () => {
     setAddAssetModalOpen(false);
     setAssetEditorMode("add");
-
     setAddCategoryText("");
     setAddTypeText("");
     setAddAssetNameText("");
-
     setCategoryDropdownOpen(false);
     setTypeDropdownOpen(false);
     setNameDropdownOpen(false);
-
     setFocusedEditorField(null);
     setEditingRecentAsset(null);
   };
@@ -1537,42 +1418,26 @@ export default function AssetGalleryScreen({
     );
 
     setAddAssetNameText("");
-
     setCategoryDropdownOpen(false);
     setTypeDropdownOpen(false);
     setNameDropdownOpen(false);
-
     setFocusedEditorField(null);
-
     setAddAssetModalOpen(true);
   };
 
   const openRecentAssetEditor = (asset: RecentAssetEntry) => {
-    /*
-     * Editing is independent from
-     * row selection.
-     */
     setEditingRecentAsset(asset);
-
     setAssetEditorMode("recent");
-
     setAddCategoryText(asset.category || "");
-
     setAddTypeText(asset.type || "");
-
     setAddAssetNameText(asset.name || "");
-
     setCategoryDropdownOpen(false);
     setTypeDropdownOpen(false);
     setNameDropdownOpen(false);
-
     setFocusedEditorField("name");
-
     setAddAssetModalOpen(true);
-
     setTimeout(() => {
       nameInputRef.current?.focus();
-
       addModalScrollRef.current?.scrollToEnd({
         animated: true,
       });
@@ -1615,11 +1480,8 @@ export default function AssetGalleryScreen({
 
   const handleAddCompleteAsset = async () => {
     const categoryLabel = addCategoryText.trim();
-
     const typeLabel = addTypeText.trim();
-
     const assetLabel = addAssetNameText.trim();
-
     if (!categoryLabel || !typeLabel || !assetLabel || creatingTaxonomy) {
       return;
     }
@@ -1627,10 +1489,7 @@ export default function AssetGalleryScreen({
     try {
       setCreatingTaxonomy(true);
 
-
       if (assetEditorMode === "recent" && editingRecentAsset) {
-
-
         const type = types.find(
           (item) => item.id === editingRecentAsset.typeId,
         );
@@ -1643,52 +1502,32 @@ export default function AssetGalleryScreen({
         }
 
         const name = await createNameValue(type.id, assetLabel);
-
         setSelectionSource("taxonomy");
-
         setSelectedRecentAssetId(null);
-
         setSelectedCategoryId(type.categoryId);
-
         setSelectedTypeId(type.id);
-
         setSelectedNameId(name.id);
-
         setFeaturedNameIds((prev) =>
           prev.includes(name.id) ? prev : [name.id, ...prev].slice(0, 10),
         );
-
         setSuggestedExpanded(true);
-
         setEditingRecentAsset(null);
-
         closeAssetEditor();
-
         return;
       }
 
       const category = await createCategoryValue(categoryLabel);
-
       const type = await createTypeValue(category.id, typeLabel);
-
       const name = await createNameValue(type.id, assetLabel);
-
       setSelectionSource("taxonomy");
-
       setSelectedRecentAssetId(null);
-
       setSelectedCategoryId(category.id);
-
       setSelectedTypeId(type.id);
-
       setSelectedNameId(name.id);
-
       setFeaturedNameIds((prev) =>
         prev.includes(name.id) ? prev : [name.id, ...prev].slice(0, 10),
       );
-
       setSuggestedExpanded(true);
-
       closeAssetEditor();
     } catch (error) {
       console.warn("[AssetGallery] Could not create asset taxonomy", error);
@@ -1706,21 +1545,14 @@ export default function AssetGalleryScreen({
 
     try {
       setCreatingTaxonomy(true);
-
       const category = await createCategoryValue(label);
-
       setAddCategoryText(category.label);
-
       setAddTypeText("");
       setAddAssetNameText("");
-
       setCategoryDropdownOpen(false);
-
       setTypeDropdownOpen(true);
       setNameDropdownOpen(false);
-
       setFocusedEditorField("type");
-
       setTimeout(() => {
         typeInputRef.current?.focus();
       }, 100);
@@ -1742,21 +1574,14 @@ export default function AssetGalleryScreen({
 
     try {
       setCreatingTaxonomy(true);
-
       const type = await createTypeValue(editorSelectedCategory.id, label);
-
       setAddTypeText(type.label);
-
       setAddAssetNameText("");
-
       setTypeDropdownOpen(false);
       setNameDropdownOpen(true);
-
       setFocusedEditorField("name");
-
       setTimeout(() => {
         nameInputRef.current?.focus();
-
         addModalScrollRef.current?.scrollToEnd({
           animated: true,
         });
@@ -1779,14 +1604,10 @@ export default function AssetGalleryScreen({
 
     try {
       setCreatingTaxonomy(true);
-
       const name = await createNameValue(editorSelectedType.id, label);
-
       setAddAssetNameText(name.label);
       setNameDropdownOpen(false);
-
       setFocusedEditorField(null);
-
       requestAnimationFrame(() => {
         nameInputRef.current?.blur();
       });
@@ -1803,11 +1624,6 @@ export default function AssetGalleryScreen({
 
   const handleUseRecentAsset = (asset: RecentAssetEntry) => {
     if (projectId) {
-      /*
-       * Move saved Recent to the top.
-       *
-       * Do not touch DB.
-       */
       void touchSavedRecentAsset(projectId, asset.recentKey).catch((error) => {
         console.warn("[AssetGallery] Could not update recent usage", error);
       });
@@ -1844,15 +1660,10 @@ export default function AssetGalleryScreen({
 
     const picked: PickedAssetCategory = {
       categoryId: category.id,
-
       category: category.label,
-
       typeId: type.id,
-
       type: type.label,
-
       nameId: item.id,
-
       name: item.label,
     };
 
@@ -1864,11 +1675,8 @@ export default function AssetGalleryScreen({
 
     const recentKey = createRecentKey({
       projectId,
-
       categoryId: category.id,
-
       typeId: type.id,
-
       nameId: item.id,
     });
 
@@ -1900,20 +1708,13 @@ export default function AssetGalleryScreen({
 
     const pending = createPendingRecentAsset({
       projectId,
-
       categoryId: category.id,
-
       category: category.label,
-
       typeId: type.id,
-
       type: type.label,
-
       nameId: item.id,
-
       name: item.label,
     });
-
 
     finishWithAsset({
       ...picked,
@@ -3121,10 +2922,8 @@ export default function AssetGalleryScreen({
                               if (assetEditorMode === "recent") return;
 
                               setAddCategoryText(text);
-
                               setAddTypeText("");
                               setAddAssetNameText("");
-
                               setTypeDropdownOpen(false);
                               setNameDropdownOpen(false);
                             }}
@@ -3163,10 +2962,8 @@ export default function AssetGalleryScreen({
                                 onPress={() => {
                                   categoryInputRef.current?.blur();
                                   setFocusedEditorField(null);
-
                                   setTypeDropdownOpen(false);
                                   setNameDropdownOpen(false);
-
                                   setCategoryDropdownOpen(
                                     (previous) => !previous,
                                   );
@@ -3312,10 +3109,8 @@ export default function AssetGalleryScreen({
                                 onPress={() => {
                                   typeInputRef.current?.blur();
                                   setFocusedEditorField(null);
-
                                   setCategoryDropdownOpen(false);
                                   setNameDropdownOpen(false);
-
                                   setTypeDropdownOpen((previous) => !previous);
                                 }}
                                 hitSlop={6}

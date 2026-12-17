@@ -98,7 +98,6 @@ async function fetchCompaniesOnline(): Promise<Company[]> {
   try {
     if (typeof (authApi as any).getCompanies === "function") {
       const result = await (authApi as any).getCompanies();
-
       if (Array.isArray(result)) return result;
       if (Array.isArray(result?.companies)) return result.companies;
 

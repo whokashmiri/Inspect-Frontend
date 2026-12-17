@@ -192,10 +192,10 @@ export default function ProjectScreen() {
   const [projects, setProjects] = useState<Project[]>([]);
 
   const [searchText, setSearchText] = useState("");
-const [debouncedSearch, setDebouncedSearch] = useState("");
-const [searchLoading, setSearchLoading] = useState(false);
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [searchLoading, setSearchLoading] = useState(false);
 
-const searchRequestRef = React.useRef(0);
+  const searchRequestRef = React.useRef(0);
 
   const [filter, setFilter] = useState<FilterType>("new");
   const [loading, setLoading] = useState(true);
@@ -308,102 +308,102 @@ const searchRequestRef = React.useRef(0);
     );
   }, [selectedCompanyFilterId]);
 
-useEffect(() => {
-  const timer = setTimeout(() => {
-    setDebouncedSearch(searchText.trim());
-  }, 450);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchText.trim());
+    }, 450);
 
-  return () => clearTimeout(timer);
-}, [searchText]);
+    return () => clearTimeout(timer);
+  }, [searchText]);
 
-useEffect(() => {
-  const requestId = ++searchRequestRef.current;
-  let active = true;
+  useEffect(() => {
+    const requestId = ++searchRequestRef.current;
+    let active = true;
 
-  const load = async () => {
-    const searching = debouncedSearch.length > 0;
+    const load = async () => {
+      const searching = debouncedSearch.length > 0;
 
-    try {
-      if (searching) {
-        setSearchLoading(true);
-      } else {
-        setLoading(true);
-      }
-
-      setGlobalError(null);
-
-      if (isOnline) {
-        const res = await projectApi.list(
-          selectedCompanyFilterId || undefined,
-          debouncedSearch || undefined,
-        );
-
-        if (!active || requestId !== searchRequestRef.current) return;
-
-        setProjects(Array.isArray(res.projects) ? res.projects : []);
-
-        // A searched response can contain only matching companies.
-        // Preserve company selector options during searches.
-        if (!searching) {
-          setCompanies(Array.isArray(res.companies) ? res.companies : []);
+      try {
+        if (searching) {
+          setSearchLoading(true);
+        } else {
+          setLoading(true);
         }
-      } else {
-        const offlineProjects = selectedCompanyFilterId
-          ? await getDownloadedProjectsByCompany(selectedCompanyFilterId)
-          : await getAllDownloadedProjects();
 
-        if (!active || requestId !== searchRequestRef.current) return;
+        setGlobalError(null);
 
-        const term = debouncedSearch.toLocaleLowerCase();
+        if (isOnline) {
+          const res = await projectApi.list(
+            selectedCompanyFilterId || undefined,
+            debouncedSearch || undefined,
+          );
 
-        setProjects(
-          term
-            ? offlineProjects.filter((project) =>
-                project.name.toLocaleLowerCase().includes(term),
-              )
-            : offlineProjects,
-        );
+          if (!active || requestId !== searchRequestRef.current) return;
 
-        if (!searching) {
-          const offlineCompaniesMap = new Map<
-            string,
-            { id: string; name: string }
-          >();
+          setProjects(Array.isArray(res.projects) ? res.projects : []);
 
-          offlineProjects.forEach((project) => {
-            if (!project.companyId) return;
+          // A searched response can contain only matching companies.
+          // Preserve company selector options during searches.
+          if (!searching) {
+            setCompanies(Array.isArray(res.companies) ? res.companies : []);
+          }
+        } else {
+          const offlineProjects = selectedCompanyFilterId
+            ? await getDownloadedProjectsByCompany(selectedCompanyFilterId)
+            : await getAllDownloadedProjects();
 
-            offlineCompaniesMap.set(String(project.companyId), {
-              id: String(project.companyId),
-              name: project.company?.name || "Unknown Company",
+          if (!active || requestId !== searchRequestRef.current) return;
+
+          const term = debouncedSearch.toLocaleLowerCase();
+
+          setProjects(
+            term
+              ? offlineProjects.filter((project) =>
+                  project.name.toLocaleLowerCase().includes(term),
+                )
+              : offlineProjects,
+          );
+
+          if (!searching) {
+            const offlineCompaniesMap = new Map<
+              string,
+              { id: string; name: string }
+            >();
+
+            offlineProjects.forEach((project) => {
+              if (!project.companyId) return;
+
+              offlineCompaniesMap.set(String(project.companyId), {
+                id: String(project.companyId),
+                name: project.company?.name || "Unknown Company",
+              });
             });
-          });
 
-          setCompanies(Array.from(offlineCompaniesMap.values()));
+            setCompanies(Array.from(offlineCompaniesMap.values()));
+          }
+        }
+      } catch (error) {
+        if (!active || requestId !== searchRequestRef.current) return;
+
+        setGlobalError(
+          error instanceof ApiError
+            ? error.message
+            : t("projectScreen.errors.loadFailed"),
+        );
+      } finally {
+        if (active && requestId === searchRequestRef.current) {
+          setLoading(false);
+          setSearchLoading(false);
         }
       }
-    } catch (error) {
-      if (!active || requestId !== searchRequestRef.current) return;
+    };
 
-      setGlobalError(
-        error instanceof ApiError
-          ? error.message
-          : t("projectScreen.errors.loadFailed"),
-      );
-    } finally {
-      if (active && requestId === searchRequestRef.current) {
-        setLoading(false);
-        setSearchLoading(false);
-      }
-    }
-  };
+    void load();
 
-  void load();
-
-  return () => {
-    active = false;
-  };
-}, [isOnline, selectedCompanyFilterId, debouncedSearch]);
+    return () => {
+      active = false;
+    };
+  }, [isOnline, selectedCompanyFilterId, debouncedSearch]);
 
   useEffect(() => {
     const autoRefreshDownloadedProjects = async () => {
@@ -464,65 +464,65 @@ useEffect(() => {
     return () => clearInterval(interval);
   }, [refreshPendingProjects, refreshDownloadedProjects]);
 
-async function handleRefreshProjects() {
-  if (refreshingProjects) return;
+  async function handleRefreshProjects() {
+    if (refreshingProjects) return;
 
-  const requestId = ++searchRequestRef.current;
+    const requestId = ++searchRequestRef.current;
 
-  try {
-    setRefreshingProjects(true);
-    setGlobalError(null);
+    try {
+      setRefreshingProjects(true);
+      setGlobalError(null);
 
-    // Refresh using the current input, not the previous debounce value
-    const currentSearch = searchText.trim();
+      // Refresh using the current input, not the previous debounce value
+      const currentSearch = searchText.trim();
 
-    if (isOnline) {
-      const res = await projectApi.list(
-        selectedCompanyFilterId || undefined,
-        currentSearch || undefined,
-      );
+      if (isOnline) {
+        const res = await projectApi.list(
+          selectedCompanyFilterId || undefined,
+          currentSearch || undefined,
+        );
 
-      if (requestId !== searchRequestRef.current) return;
+        if (requestId !== searchRequestRef.current) return;
 
-      setProjects(Array.isArray(res.projects) ? res.projects : []);
+        setProjects(Array.isArray(res.projects) ? res.projects : []);
 
-      if (!currentSearch) {
-        setCompanies(Array.isArray(res.companies) ? res.companies : []);
+        if (!currentSearch) {
+          setCompanies(Array.isArray(res.companies) ? res.companies : []);
+        }
+      } else {
+        const offlineProjects = selectedCompanyFilterId
+          ? await getDownloadedProjectsByCompany(selectedCompanyFilterId)
+          : await getAllDownloadedProjects();
+
+        if (requestId !== searchRequestRef.current) return;
+
+        const term = currentSearch.toLocaleLowerCase();
+
+        setProjects(
+          term
+            ? offlineProjects.filter((project) =>
+                project.name.toLocaleLowerCase().includes(term),
+              )
+            : offlineProjects,
+        );
       }
-    } else {
-      const offlineProjects = selectedCompanyFilterId
-        ? await getDownloadedProjectsByCompany(selectedCompanyFilterId)
-        : await getAllDownloadedProjects();
 
+      await Promise.all([
+        refreshPendingProjects(),
+        refreshDownloadedProjects(),
+      ]);
+    } catch (err) {
       if (requestId !== searchRequestRef.current) return;
 
-      const term = currentSearch.toLocaleLowerCase();
-
-      setProjects(
-        term
-          ? offlineProjects.filter((project) =>
-              project.name.toLocaleLowerCase().includes(term),
-            )
-          : offlineProjects,
+      setGlobalError(
+        err instanceof ApiError
+          ? err.message
+          : t("projectScreen.errors.loadFailed"),
       );
+    } finally {
+      setRefreshingProjects(false);
     }
-
-    await Promise.all([
-      refreshPendingProjects(),
-      refreshDownloadedProjects(),
-    ]);
-  } catch (err) {
-    if (requestId !== searchRequestRef.current) return;
-
-    setGlobalError(
-      err instanceof ApiError
-        ? err.message
-        : t("projectScreen.errors.loadFailed"),
-    );
-  } finally {
-    setRefreshingProjects(false);
   }
-}
 
   async function fetchProjects(companyId?: string | null) {
     setLoading(true);
@@ -652,17 +652,17 @@ async function handleRefreshProjects() {
     });
   }, [pendingProjects, user, t]);
 
-const combinedProjects = useMemo(() => {
-  const term = searchText.trim().toLocaleLowerCase();
+  const combinedProjects = useMemo(() => {
+    const term = searchText.trim().toLocaleLowerCase();
 
-  const matchingPending = term
-    ? offlineProjectEntries.filter((project) =>
-        project.name.toLocaleLowerCase().includes(term),
-      )
-    : offlineProjectEntries;
+    const matchingPending = term
+      ? offlineProjectEntries.filter((project) =>
+          project.name.toLocaleLowerCase().includes(term),
+        )
+      : offlineProjectEntries;
 
-  return [...matchingPending, ...projects];
-}, [offlineProjectEntries, projects, searchText]);
+    return [...matchingPending, ...projects];
+  }, [offlineProjectEntries, projects, searchText]);
 
   const [projectVideoListVisible, setProjectVideoListVisible] = useState(false);
 
@@ -694,13 +694,13 @@ const combinedProjects = useMemo(() => {
   };
 
   const filteredProjects = useMemo(() => {
-     const term = searchText.trim().toLocaleLowerCase();
+    const term = searchText.trim().toLocaleLowerCase();
 
-  const safeProjects = combinedProjects
-    .filter(Boolean)
-    .filter((project) =>
-      !term || project.name.toLocaleLowerCase().includes(term),
-    ) as Project[];
+    const safeProjects = combinedProjects
+      .filter(Boolean)
+      .filter(
+        (project) => !term || project.name.toLocaleLowerCase().includes(term),
+      ) as Project[];
     if (filter === "new") {
       return safeProjects.filter(
         (p) =>
@@ -1504,42 +1504,36 @@ const combinedProjects = useMemo(() => {
           </Pressable>
         </View>
 
-        
-{/* Project Search */}
-<View style={styles.projectSearchContainer}>
-  <Ionicons
-    name="search-outline"
-    size={17}
-    color={MUTED}
-  />
+        {/* Project Search */}
+        <View style={styles.projectSearchContainer}>
+          <Ionicons name="search-outline" size={17} color={MUTED} />
 
-  <TextInput
-    style={styles.projectSearchInput}
-    placeholder={t("projectScreen.findProjects")}
-    placeholderTextColor={MUTED}
-    value={searchText}
-    onChangeText={setSearchText}
-    autoCorrect={false}
-    autoCapitalize="none"
-    returnKeyType="search"
-    maxLength={100}
-    accessibilityLabel="Search projects by name"
-  />
+          <TextInput
+            style={styles.projectSearchInput}
+            placeholder={t("projectScreen.findProjects")}
+            placeholderTextColor={MUTED}
+            value={searchText}
+            onChangeText={setSearchText}
+            autoCorrect={false}
+            autoCapitalize="none"
+            returnKeyType="search"
+            maxLength={100}
+            accessibilityLabel="Search projects by name"
+          />
 
-  {(searchLoading || (searchText.trim() !== debouncedSearch)) ? (
-    <ActivityIndicator size="small" color={ACC} />
-  ) : searchText.length > 0 ? (
-    <Pressable
-      onPress={() => setSearchText("")}
-      accessibilityRole="button"
-      accessibilityLabel="Clear project search"
-      hitSlop={10}
-    >
-      <Ionicons name="close-circle" size={20} color={MUTED} />
-    </Pressable>
-  ) : null}
-</View>
-
+          {searchLoading || searchText.trim() !== debouncedSearch ? (
+            <ActivityIndicator size="small" color={ACC} />
+          ) : searchText.length > 0 ? (
+            <Pressable
+              onPress={() => setSearchText("")}
+              accessibilityRole="button"
+              accessibilityLabel="Clear project search"
+              hitSlop={10}
+            >
+              <Ionicons name="close-circle" size={20} color={MUTED} />
+            </Pressable>
+          ) : null}
+        </View>
 
         {/* ── Filter row ── */}
         <View style={styles.filterRow}>
@@ -3446,24 +3440,24 @@ const styles = StyleSheet.create({
   },
 
   projectSearchContainer: {
-  flexDirection: "row",
-  alignItems: "center",
-  borderWidth: 1,
-  borderColor: BORDER,
-  borderRadius: 12,
-  backgroundColor: "#F8F9FC",
-  paddingHorizontal: 14,
-  minHeight: 40,
-  marginTop: 5,
-  marginBottom: 5,
-  gap: 10,
-},
+    flexDirection: "row",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: BORDER,
+    borderRadius: 12,
+    backgroundColor: "#F8F9FC",
+    paddingHorizontal: 14,
+    minHeight: 40,
+    marginTop: 5,
+    marginBottom: 5,
+    gap: 10,
+  },
 
-projectSearchInput: {
-  flex: 1,
-  color: TEXT,
-  fontSize: 13,
-  // fontFamily: fonts.inter.regular as unknown as string,
-  paddingVertical: 10,
-},
+  projectSearchInput: {
+    flex: 1,
+    color: TEXT,
+    fontSize: 13,
+    // fontFamily: fonts.inter.regular as unknown as string,
+    paddingVertical: 10,
+  },
 });

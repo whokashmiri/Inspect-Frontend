@@ -2,7 +2,13 @@
 // Public route: lives outside the (auth) and (app) groups so no auth guard applies.
 
 import React from "react";
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from "react-native";
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  StyleSheet,
+} from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { privacyPolicy, PRIVACY_LAST_UPDATED } from "./data/privacyPolicy";
@@ -32,11 +38,15 @@ export default function PrivacyPolicyScreen() {
         <Text style={[styles.updated, { textAlign: align }]}>
           {content.lastUpdatedLabel}: {PRIVACY_LAST_UPDATED}
         </Text>
-        <Text style={[styles.paragraph, { textAlign: align }]}>{content.intro}</Text>
+        <Text style={[styles.paragraph, { textAlign: align }]}>
+          {content.intro}
+        </Text>
 
         {content.sections.map((section) => (
           <View key={section.heading} style={styles.section}>
-            <Text style={[styles.heading, { textAlign: align }]}>{section.heading}</Text>
+            <Text style={[styles.heading, { textAlign: align }]}>
+              {section.heading}
+            </Text>
             {section.body.map((line, i) => (
               <Text key={i} style={[styles.paragraph, { textAlign: align }]}>
                 {section.body.length > 1 ? "• " : ""}
@@ -86,5 +96,9 @@ const styles = StyleSheet.create({
   heading: { fontSize: 15, fontWeight: "700", color: TEXT, marginBottom: 6 },
   paragraph: { fontSize: 14, lineHeight: 22, color: TEXT, marginBottom: 6 },
   deleteLinkWrap: { alignSelf: "center", marginTop: 24, padding: 4 },
-  deleteLink: { fontSize: 14, color: "#B3261E", textDecorationLine: "underline" },
+  deleteLink: {
+    fontSize: 14,
+    color: "#B3261E",
+    textDecorationLine: "underline",
+  },
 });

@@ -1,12 +1,6 @@
 import * as ImageManipulator from "expo-image-manipulator";
 
-type ImageSlot =
-  | "main"
-  | "plate"
-  | "details"
-  | "odometer"
-  | "brand"
-  | "other";
+type ImageSlot = "main" | "plate" | "details" | "odometer" | "brand" | "other";
 
 const IMAGE_CONFIG: Record<
   ImageSlot,
@@ -37,7 +31,7 @@ const IMAGE_CONFIG: Record<
   },
   other: {
     maxDimension: 1000,
-    quality: 0.70,
+    quality: 0.7,
   },
 };
 
@@ -64,9 +58,7 @@ export async function compressAssetImage(
     }
   }
 
-  let resize:
-    | { width: number }
-    | { height: number };
+  let resize: { width: number } | { height: number };
 
   if (hasDimensions && height > width) {
     resize = {
@@ -78,20 +70,10 @@ export async function compressAssetImage(
     };
   }
 
-  const result =
-    await ImageManipulator.manipulateAsync(
-      uri,
-      [
-        {
-          resize,
-        },
-      ],
-      {
-        compress: config.quality,
-        format:
-          ImageManipulator.SaveFormat.JPEG,
-      },
-    );
+  const result = await ImageManipulator.manipulateAsync(uri, [{ resize }], {
+    compress: config.quality,
+    format: ImageManipulator.SaveFormat.JPEG,
+  });
 
   return result.uri;
 }

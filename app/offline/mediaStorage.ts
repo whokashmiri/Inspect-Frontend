@@ -1,17 +1,7 @@
-import {
-  Directory,
-  File,
-  Paths,
-} from "expo-file-system";
+import { Directory, File, Paths } from "expo-file-system";
+const OFFLINE_MEDIA_DIR = new Directory(Paths.document, "offline-media");
 
-const OFFLINE_MEDIA_DIR =
-  new Directory(
-    Paths.document,
-    "offline-media",
-  );
-
-
-  export async function clearAllOfflineMediaFiles(): Promise<void> {
+export async function clearAllOfflineMediaFiles(): Promise<void> {
   try {
     if (OFFLINE_MEDIA_DIR.exists) {
       OFFLINE_MEDIA_DIR.delete();
@@ -50,7 +40,6 @@ type AssetImagesInput = {
   quick?: AssetMediaInput[];
 };
 
-
 // -----------------------------------------------------------------------------
 // Directory
 // -----------------------------------------------------------------------------
@@ -64,51 +53,28 @@ function ensureOfflineMediaDir() {
   }
 }
 
-
 // -----------------------------------------------------------------------------
 // Helpers
 // -----------------------------------------------------------------------------
 
-function getFileExtension(
-  file: any,
-) {
-  const source =
-    file?.name ||
-    file?.uri ||
-    "";
+function getFileExtension(file: any) {
+  const source = file?.name || file?.uri || "";
 
-  const match =
-    String(source).match(
-      /\.[a-zA-Z0-9]+$/,
-    );
+  const match = String(source).match(/\.[a-zA-Z0-9]+$/);
 
   return match?.[0] || "";
 }
 
-
-function normalizeVoiceNotes(
-  value: unknown,
-): AssetMediaInput[] {
-  return Array.isArray(value)
-    ? value.filter(Boolean)
-    : [];
+function normalizeVoiceNotes(value: unknown): AssetMediaInput[] {
+  return Array.isArray(value) ? value.filter(Boolean) : [];
 }
 
-
-function normalizeOtherImages(
-  value: unknown,
-): AssetMediaInput[] {
-  return Array.isArray(value)
-    ? value.filter(Boolean)
-    : [];
+function normalizeOtherImages(value: unknown): AssetMediaInput[] {
+  return Array.isArray(value) ? value.filter(Boolean) : [];
 }
-
 
 function flattenAssetImages(
-  images?:
-    | AssetImagesInput
-    | AssetMediaInput[]
-    | null,
+  images?: AssetImagesInput | AssetMediaInput[] | null,
 ): AssetMediaInput[] {
   if (!images) {
     return [];
@@ -122,8 +88,7 @@ function flattenAssetImages(
     return images.filter(Boolean);
   }
 
-  const result:
-    AssetMediaInput[] = [];
+  const result: AssetMediaInput[] = [];
 
   if (images.main) {
     result.push(images.main);
@@ -145,29 +110,18 @@ function flattenAssetImages(
     result.push(images.brand);
   }
 
-  result.push(
-    ...normalizeOtherImages(
-      images.other,
-    ),
-  );
+  result.push(...normalizeOtherImages(images.other));
 
-  result.push(
-    ...normalizeOtherImages(
-      images.quick,
-    ),
-  );
+  result.push(...normalizeOtherImages(images.quick));
 
   return result;
 }
-
 
 // -----------------------------------------------------------------------------
 // Persist single file
 // -----------------------------------------------------------------------------
 
-export async function persistOfflineFile(
-  file: any,
-) {
+export async function persistOfflineFile(file: any) {
   if (!file) {
     return file;
   }
@@ -176,10 +130,7 @@ export async function persistOfflineFile(
    * Existing server media may have URL only.
    * Nothing needs to be copied locally.
    */
-  if (
-    !file.uri &&
-    file.url
-  ) {
+  if (!file.uri && file.url) {
     return file;
   }
 
@@ -190,96 +141,62 @@ export async function persistOfflineFile(
   /*
    * Existing remote media should stay unchanged.
    */
-  if (
-    file.uri.startsWith("http://") ||
-    file.uri.startsWith("https://")
-  ) {
+  if (file.uri.startsWith("http://") || file.uri.startsWith("https://")) {
     return file;
   }
 
   /*
    * Already persisted.
    */
-  if (
-    file.uri.startsWith(
-      OFFLINE_MEDIA_DIR.uri,
-    )
-  ) {
+  if (file.uri.startsWith(OFFLINE_MEDIA_DIR.uri)) {
     return file;
   }
 
   ensureOfflineMediaDir();
 
-  const ext =
-    getFileExtension(file);
+  const ext = getFileExtension(file);
 
-  const fileName =
-    `${Date.now()}_${Math.random()
-      .toString(36)
-      .slice(2)}${ext}`;
+  const fileName = `${Date.now()}_${Math.random().toString(36).slice(2)}${ext}`;
 
-  const sourceFile =
-    new File(file.uri);
+  const sourceFile = new File(file.uri);
 
-  const targetFile =
-    new File(
-      OFFLINE_MEDIA_DIR,
-      fileName,
-    );
+  const targetFile = new File(OFFLINE_MEDIA_DIR, fileName);
 
   if (!sourceFile.exists) {
-    throw new Error(
-      `Offline media file does not exist: ${file.uri}`,
-    );
+    throw new Error(`Offline media file does not exist: ${file.uri}`);
   }
 
-  sourceFile.copy(
-    targetFile,
-  );
+  sourceFile.copy(targetFile);
 
   return {
     ...file,
 
-    uri:
-      targetFile.uri,
+    uri: targetFile.uri,
 
-    name:
-      file.name ||
-      fileName,
+    name: file.name || fileName,
   };
 }
-
 
 // -----------------------------------------------------------------------------
 // Persist optional structured image
 // -----------------------------------------------------------------------------
 
 async function persistOptionalImage(
-  file?:
-    | AssetMediaInput
-    | null,
-): Promise<
-  AssetMediaInput | null
-> {
+  file?: AssetMediaInput | null,
+): Promise<AssetMediaInput | null> {
   if (!file) {
     return null;
   }
 
-  return persistOfflineFile(
-    file,
-  );
+  return persistOfflineFile(file);
 }
-
 
 // -----------------------------------------------------------------------------
 // Persist structured images
 // -----------------------------------------------------------------------------
 
 async function persistStructuredImages(
-  images?:
-    | AssetImagesInput
-    | AssetMediaInput[]
-    | null,
+  images?: AssetImagesInput | AssetMediaInput[] | null,
 ): Promise<AssetImagesInput> {
   if (!images) {
     return {
@@ -298,16 +215,9 @@ async function persistStructuredImages(
    * flat image arrays.
    */
   if (Array.isArray(images)) {
-    const persisted =
-      await Promise.all(
-        images
-          .filter(Boolean)
-          .map((file) =>
-            persistOfflineFile(
-              file,
-            ),
-          ),
-      );
+    const persisted = await Promise.all(
+      images.filter(Boolean).map((file) => persistOfflineFile(file)),
+    );
 
     return {
       main: null,
@@ -326,55 +236,30 @@ async function persistStructuredImages(
    * Promise order MUST exactly match
    * destructuring order.
    */
-  const [
-    main,
-    plate,
-    details,
-    odometer,
-    brand,
-    other,
-    quick,
-  ] = await Promise.all([
-    persistOptionalImage(
-      images.main,
-    ),
+  const [main, plate, details, odometer, brand, other, quick] =
+    await Promise.all([
+      persistOptionalImage(images.main),
 
-    persistOptionalImage(
-      images.plate,
-    ),
+      persistOptionalImage(images.plate),
 
-    persistOptionalImage(
-      images.details,
-    ),
+      persistOptionalImage(images.details),
 
-    persistOptionalImage(
-      images.odometer,
-    ),
+      persistOptionalImage(images.odometer),
 
-    persistOptionalImage(
-      images.brand,
-    ),
+      persistOptionalImage(images.brand),
 
-    Promise.all(
-      normalizeOtherImages(
-        images.other,
-      ).map((file) =>
-        persistOfflineFile(
-          file,
+      Promise.all(
+        normalizeOtherImages(images.other).map((file) =>
+          persistOfflineFile(file),
         ),
       ),
-    ),
 
-    Promise.all(
-      normalizeOtherImages(
-        images.quick,
-      ).map((file) =>
-        persistOfflineFile(
-          file,
+      Promise.all(
+        normalizeOtherImages(images.quick).map((file) =>
+          persistOfflineFile(file),
         ),
       ),
-    ),
-  ]);
+    ]);
 
   return {
     main,
@@ -387,33 +272,22 @@ async function persistStructuredImages(
   };
 }
 
-
 // -----------------------------------------------------------------------------
 // Persist complete queued payload
 // -----------------------------------------------------------------------------
 
-export async function persistOfflineMediaPayload(
-  payload: any,
-) {
+export async function persistOfflineMediaPayload(payload: any) {
   if (!payload) {
     return payload;
   }
 
-  const images =
-    await persistStructuredImages(
-      payload.images,
-    );
+  const images = await persistStructuredImages(payload.images);
 
-  const voiceNotes =
-    await Promise.all(
-      normalizeVoiceNotes(
-        payload.voiceNotes,
-      ).map((file) =>
-        persistOfflineFile(
-          file,
-        ),
-      ),
-    );
+  const voiceNotes = await Promise.all(
+    normalizeVoiceNotes(payload.voiceNotes).map((file) =>
+      persistOfflineFile(file),
+    ),
+  );
 
   return {
     ...payload,
@@ -424,52 +298,29 @@ export async function persistOfflineMediaPayload(
   };
 }
 
-
-
-export async function deleteOfflineMediaFiles(
-  payload: any,
-) {
+export async function deleteOfflineMediaFiles(payload: any) {
   if (!payload) {
     return;
   }
 
-  const imageItems =
-    flattenAssetImages(
-      payload.images,
-    );
+  const imageItems = flattenAssetImages(payload.images);
 
-  const voiceItems =
-    normalizeVoiceNotes(
-      payload.voiceNotes,
-    );
+  const voiceItems = normalizeVoiceNotes(payload.voiceNotes);
 
-  const mediaItems = [
-    ...imageItems,
-    ...voiceItems,
-  ];
+  const mediaItems = [...imageItems, ...voiceItems];
 
   for (const item of mediaItems) {
-    const uri =
-      item?.uri;
+    const uri = item?.uri;
 
-    if (
-      typeof uri === "string" &&
-      uri.startsWith(
-        OFFLINE_MEDIA_DIR.uri,
-      )
-    ) {
+    if (typeof uri === "string" && uri.startsWith(OFFLINE_MEDIA_DIR.uri)) {
       try {
-        const file =
-          new File(uri);
+        const file = new File(uri);
 
         if (file.exists) {
           file.delete();
         }
       } catch (error) {
-        console.warn(
-          `Failed to delete offline media file: ${uri}`,
-          error,
-        );
+        console.warn(`Failed to delete offline media file: ${uri}`, error);
       }
     }
   }

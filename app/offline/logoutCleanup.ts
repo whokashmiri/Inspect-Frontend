@@ -1,72 +1,44 @@
-import {
-  clearAllOfflineData,
-} from "./storage";
-
-import {
-  clearAssetTaxonomyOffline,
-} from "./assetGalleryStorage";
-
-import {
-  clearAllRecentAssets,
-} from "./assetRecentStorage";
-
-import {
-  clearAllOfflineMediaFiles,
-} from "./mediaStorage";
-
-import {
-  clearOfflineAuthState,
-} from "./authStorage";
-
-import {
-  clearAllScans,
-} from "../components/utils/scannerDb";
-
+import { clearAllOfflineData } from "./storage";
+import { clearAssetTaxonomyOffline } from "./assetGalleryStorage";
+import { clearAllRecentAssets } from "./assetRecentStorage";
+import { clearAllOfflineMediaFiles } from "./mediaStorage";
+import { clearOfflineAuthState } from "./authStorage";
+import { clearAllScans } from "../components/utils/scannerDb";
 import {
   clearAllOfflineTransactions,
   clearAllTransactionMedia,
 } from "./transactionsOffline";
-
-import {
-  clearConnectivityStorage,
-} from "../components/connectivity/ConnectivityContext";
+import { clearConnectivityStorage } from "../components/connectivity/ConnectivityContext";
 
 export async function clearAllLocalUserData(): Promise<void> {
   const cleanups = [
     {
       name: "auth",
-      run: () =>
-        clearOfflineAuthState(),
+      run: () => clearOfflineAuthState(),
     },
     {
       name: "projects",
-      run: () =>
-        clearAllOfflineData(),
+      run: () => clearAllOfflineData(),
     },
     {
       name: "asset-taxonomy",
-      run: () =>
-        clearAssetTaxonomyOffline(),
+      run: () => clearAssetTaxonomyOffline(),
     },
     {
       name: "asset-recent",
-      run: () =>
-        clearAllRecentAssets(),
+      run: () => clearAllRecentAssets(),
     },
     {
       name: "asset-media",
-      run: () =>
-        clearAllOfflineMediaFiles(),
+      run: () => clearAllOfflineMediaFiles(),
     },
     {
       name: "transactions",
-      run: () =>
-        clearAllOfflineTransactions(),
+      run: () => clearAllOfflineTransactions(),
     },
     {
       name: "transaction-media",
-      run: () =>
-        clearAllTransactionMedia(),
+      run: () => clearAllTransactionMedia(),
     },
     {
       name: "scanner",
@@ -76,34 +48,22 @@ export async function clearAllLocalUserData(): Promise<void> {
     },
     {
       name: "connectivity",
-      run: () =>
-        clearConnectivityStorage(),
+      run: () => clearConnectivityStorage(),
     },
   ];
 
-  const results =
-    await Promise.allSettled(
-      cleanups.map(
-        (cleanup) =>
-          cleanup.run(),
-      ),
-    );
-
-  results.forEach(
-    (result, index) => {
-      if (
-        result.status ===
-        "rejected"
-      ) {
-        console.warn(
-          `[LogoutCleanup] ${cleanups[index].name} failed`,
-          result.reason,
-        );
-      }
-    },
+  const results = await Promise.allSettled(
+    cleanups.map((cleanup) => cleanup.run()),
   );
 
-  console.log(
-    "✅ All local user data cleared",
-  );
+  results.forEach((result, index) => {
+    if (result.status === "rejected") {
+      console.warn(
+        `[LogoutCleanup] ${cleanups[index].name} failed`,
+        result.reason,
+      );
+    }
+  });
+
+  console.log("✅ All local user data cleared");
 }

@@ -680,7 +680,6 @@ export default function AssetCameraModal({
         console.log("[VIDEO] finished but no video uri", video);
         return;
       }
-
       const sizeBytes = await getLocalFileSizeBytes(uri);
 
       console.log("[VIDEO] file size", {
@@ -752,8 +751,6 @@ export default function AssetCameraModal({
           );
           return;
         }
-
-
         return;
       }
 
@@ -779,7 +776,6 @@ export default function AssetCameraModal({
 
         onRecordingError: (error: any) => {
           console.log("VIDEO RECORDING ERROR:", error);
-
           clearAutoStopTimer();
 
           if (error?.code === "capture/no-data") {
@@ -879,10 +875,8 @@ export default function AssetCameraModal({
       } else {
         await startVideoRecording();
       }
-
       return;
     }
-
     await takePhoto();
   };
 
@@ -897,7 +891,6 @@ export default function AssetCameraModal({
       if (mode === "photos" || mode === "video") {
         const selectedMedia =
           mode === "video" ? videos : [...photos, ...videos];
-
         await Promise.resolve(onDone(selectedMedia));
 
         setPhotos([]);

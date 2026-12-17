@@ -1,53 +1,53 @@
-import i18n from 'i18next';
-import { initReactI18next } from 'react-i18next';
-import * as RNLocalize from 'react-native-localize';
-import { I18nManager } from 'react-native';
-import * as Updates from 'expo-updates';
-import * as SecureStore from 'expo-secure-store';
+import i18n from "i18next";
+import { initReactI18next } from "react-i18next";
+import * as RNLocalize from "react-native-localize";
+import { I18nManager } from "react-native";
+import * as Updates from "expo-updates";
+import * as SecureStore from "expo-secure-store";
 
-import en from '../locales/en.json';
-import ar from '../locales/ar.json';
+import en from "../locales/en.json";
+import ar from "../locales/ar.json";
 
 const resources = {
   en: { translation: en },
   ar: { translation: ar },
 };
 
-let initialLanguage = 'ar'; // Default to Arabic
+let initialLanguage = "ar"; // Default to Arabic
 
 const getLanguage = async () => {
   try {
     // First, try to get the saved language preference
-    const savedLanguage = await SecureStore.getItemAsync('app.preferredLanguage');
-    if (savedLanguage === 'ar' || savedLanguage === 'en') {
+    const savedLanguage = await SecureStore.getItemAsync(
+      "app.preferredLanguage",
+    );
+    if (savedLanguage === "ar" || savedLanguage === "en") {
       initialLanguage = savedLanguage;
       return savedLanguage;
     }
-  } catch (error) {
-   
-  }
+  } catch (error) {}
 
   // Fall back to system locale
   const locales = RNLocalize.getLocales();
-  const systemLanguage = locales?.[0]?.languageCode || 'ar';
-  
-  if (systemLanguage === 'ar') {
-    initialLanguage = 'ar';
-    return 'ar';
+  const systemLanguage = locales?.[0]?.languageCode || "ar";
+
+  if (systemLanguage === "ar") {
+    initialLanguage = "ar";
+    return "ar";
   }
-  
-  initialLanguage = 'en';
-  return 'en';
+
+  initialLanguage = "en";
+  return "en";
 };
 
 // Initialize i18n with async support
 const initializeI18n = async () => {
   const language = await getLanguage();
-  
+
   i18n.use(initReactI18next).init({
     resources,
     lng: language,
-    fallbackLng: 'ar',
+    fallbackLng: "ar",
     interpolation: {
       escapeValue: false,
     },
@@ -59,7 +59,7 @@ const initializeI18n = async () => {
 
 /* ✅ HANDLE RTL */
 const handleRTL = async (lng) => {
-  const isRTL = lng === 'ar';
+  const isRTL = lng === "ar";
 
   if (I18nManager.isRTL !== isRTL) {
     I18nManager.allowRTL(isRTL);
@@ -72,12 +72,11 @@ const handleRTL = async (lng) => {
 
 // Run initialization
 initializeI18n().catch((error) => {
- 
   // Fallback initialization
   i18n.use(initReactI18next).init({
     resources,
-    lng: 'ar',
-    fallbackLng: 'ar',
+    lng: "ar",
+    fallbackLng: "ar",
     interpolation: {
       escapeValue: false,
     },
@@ -85,6 +84,6 @@ initializeI18n().catch((error) => {
 });
 
 // Listen for language changes
-i18n.on('languageChanged', handleRTL);
+i18n.on("languageChanged", handleRTL);
 
 export default i18n;

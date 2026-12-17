@@ -1,20 +1,10 @@
 // offline/database.ts
 
 import * as SQLite from "expo-sqlite";
-
-export const OFFLINE_DB_NAME =
-  "offline-queue.db";
-
-export const offlineDb =
-  SQLite.openDatabaseSync(
-    OFFLINE_DB_NAME,
-  );
-
+export const OFFLINE_DB_NAME = "offline-queue.db";
+export const offlineDb = SQLite.openDatabaseSync(OFFLINE_DB_NAME);
 let configured = false;
-
-let configurationPromise:
-  | Promise<void>
-  | null = null;
+let configurationPromise: Promise<void> | null = null;
 
 export async function configureOfflineDb() {
   if (configured) {
@@ -25,8 +15,7 @@ export async function configureOfflineDb() {
     return configurationPromise;
   }
 
- configurationPromise =
-  (async () => {
+  configurationPromise = (async () => {
     try {
       await offlineDb.execAsync(`
         PRAGMA journal_mode = WAL;
@@ -36,16 +25,11 @@ export async function configureOfflineDb() {
 
       configured = true;
 
-      console.log(
-        "[OfflineDB] configured",
-      );
+      console.log("[OfflineDB] configured");
     } catch (error) {
       configured = false;
 
-      console.error(
-        "[OfflineDB] configuration failed",
-        error,
-      );
+      console.error("[OfflineDB] configuration failed", error);
 
       throw error;
     }

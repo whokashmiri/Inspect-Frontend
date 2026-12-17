@@ -21,7 +21,6 @@ export function createCodeDeduper(cooldownMs = 1800) {
     if (next === lastValue && now - lastAt < cooldownMs) {
       return false;
     }
-
     lastValue = next;
     lastAt = now;
     return true;

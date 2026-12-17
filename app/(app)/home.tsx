@@ -6,7 +6,6 @@ import fonts from "../fonts/fonts";
 import "../i18n/i18n";
 import React from "react";
 import { useTranslation } from "react-i18next";
-
 import { projectApi } from "../../api/api";
 import { isProjectDownloaded } from "../offline";
 import { downloadProjectForOffline } from "../offline/downloader";

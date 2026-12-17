@@ -80,42 +80,33 @@ export const assetCategoryApi = {
       },
     ),
 
- createCategory: (label: string) =>
-  request<CreateCategoryResponse>(
-    "/asset-categories/categories",
-    {
+  createCategory: (label: string) =>
+    request<CreateCategoryResponse>("/asset-categories/categories", {
       method: "POST",
       body: {
         label,
       },
-    },
-  ),
+    }),
 
-createType: (
-  categoryId: string,
-  label: string,
-) =>
-  request<CreateTypeResponse>(
-    `/asset-categories/categories/${encodeURIComponent(categoryId)}/types`,
-    {
-      method: "POST",
-      body: {
-        label,
+  createType: (categoryId: string, label: string) =>
+    request<CreateTypeResponse>(
+      `/asset-categories/categories/${encodeURIComponent(categoryId)}/types`,
+      {
+        method: "POST",
+        body: {
+          label,
+        },
       },
-    },
-  ),
+    ),
 
-  createName: (
-  typeId: string,
-  label: string,
-) =>
-  request<CreateNameResponse>(
-    `/asset-categories/types/${encodeURIComponent(typeId)}/names`,
-    {
-      method: "POST",
-      body: {
-        label,
+  createName: (typeId: string, label: string) =>
+    request<CreateNameResponse>(
+      `/asset-categories/types/${encodeURIComponent(typeId)}/names`,
+      {
+        method: "POST",
+        body: {
+          label,
+        },
       },
-    },
-  ),
+    ),
 };

@@ -1,9 +1,14 @@
-
 //offline/index.ts
 import { configureOfflineDb } from "./database";
 import { initStorage } from "./storage";
 import { initAssetGalleryStorage } from "./assetGalleryStorage";
-import { initSync, syncQueue, triggerManualSync, startSyncListener, stopSyncListener } from "./sync";
+import {
+  initSync,
+  syncQueue,
+  triggerManualSync,
+  startSyncListener,
+  stopSyncListener,
+} from "./sync";
 import { initAuthStorage } from "./authStorage";
 
 export * from "./types";
@@ -57,11 +62,9 @@ export {
   getProjectsNeedingSync,
   deleteOfflineFoldersByIds,
   deleteOfflineAssetsByIds,
-   deletePendingCreateAssetByLocalId,
+  deletePendingCreateAssetByLocalId,
 } from "./storage";
-export {
-  clearAllLocalUserData,
-} from "./logoutCleanup";
+export { clearAllLocalUserData } from "./logoutCleanup";
 
 export { useIsOnline } from "./network";
 
@@ -75,9 +78,7 @@ export async function initOfflineSupport() {
   await initStorage();
 
   await initAssetGalleryStorage();
-  console.log(
-  "[AssetGalleryOffline] reading taxonomy",
-);
+  console.log("[AssetGalleryOffline] reading taxonomy");
 
   await initAuthStorage();
 

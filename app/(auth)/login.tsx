@@ -26,7 +26,6 @@ export default function LoginScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const { login } = useAuth();
-
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -36,7 +35,7 @@ export default function LoginScreen() {
     password?: string;
   }>({});
 
-  // ── Validation ────────────────────────────────────────────────────────────
+  // ── Validation
   function validate() {
     const e: typeof errors = {};
     if (!username.trim()) e.username = t("login.errors.usernameRequired");
@@ -45,25 +44,16 @@ export default function LoginScreen() {
     return Object.keys(e).length === 0;
   }
 
-  // ── Submit ────────────────────────────────────────────────────────────────
+  // ── Submit
   async function handleLogin() {
     if (!validate()) return;
-
     const phone = `+966${username.trim()}`;
-
-  
-
     setLoading(true);
 
     try {
-     
-
       await login(phone, password);
-
-      
     } catch (err: any) {
       console.error("[LOGIN] failed:", err);
-
 
       const msg =
         err instanceof ApiError
@@ -173,7 +163,6 @@ export default function LoginScreen() {
             onPress={() => router.push("/signup")}
           >
             <Text style={styles.footerText}>{t("auth.dontHaveAccount")} </Text>
-
             <Text style={styles.footerLink}>{t("auth.createOne")}</Text>
           </TouchableOpacity>
 
@@ -197,7 +186,6 @@ export default function LoginScreen() {
           >
             <Text style={styles.privacyText}>{t("auth.privacyPolicy")}</Text>
           </TouchableOpacity>
-
           <TouchableOpacity
             style={styles.privacyWrap}
             onPress={() => router.push("/delete-account")}
@@ -246,7 +234,10 @@ const styles = StyleSheet.create({
     letterSpacing: -0.5,
     marginBottom: 1,
   },
-  subtitle: { fontSize: 15, color: MUTED },
+  subtitle: {
+    fontSize: 15,
+    color: MUTED,
+  },
 
   form: { gap: 6 },
   fieldGroup: { marginBottom: 14 },
@@ -303,7 +294,12 @@ const styles = StyleSheet.create({
   eyeIcon: { fontSize: 18, color: MUTED },
 
   inputError: { borderColor: "#FF453A" },
-  errorText: { fontSize: 12, color: "#FF453A", marginTop: 5, marginLeft: 2 },
+  errorText: { 
+    fontSize: 12, 
+    color: "#FF453A", 
+    marginTop: 5, 
+    marginLeft: 2 
+  },
 
   forgotWrap: {
     alignSelf: "flex-end",

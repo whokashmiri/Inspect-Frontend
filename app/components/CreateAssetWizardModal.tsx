@@ -91,7 +91,6 @@ type Props = {
   initialRecentKey?: string | null;
   disableAssetName?: boolean;
   firstInputRef?: RefObject<TextInput | null>;
-
   conditionOptions?: string[];
   autoOpenCamera?: boolean;
   assetLocations?: {
@@ -211,17 +210,11 @@ const getInitialDraft = (initialData?: Partial<AssetDraft>): AssetDraft => {
       !Array.isArray((initialData as any).normalizedData)
         ? { ...(initialData as any).normalizedData }
         : {},
-
     newAssetLocation: (initialData as any)?.newAssetLocation ?? null,
-
     categoryId: (initialData as any)?.categoryId ?? null,
-
     category: (initialData as any)?.category ?? null,
-
     typeId: (initialData as any)?.typeId ?? null,
-
     type: (initialData as any)?.type ?? null,
-
     nameId: (initialData as any)?.nameId ?? null,
     writtenDescription: "",
     voiceNotes: initialData?.voiceNotes?.slice(0, 1) || [],
@@ -230,23 +223,17 @@ const getInitialDraft = (initialData?: Partial<AssetDraft>): AssetDraft => {
       String(initialData?.assetType || "other").toLowerCase() === "vehicle"
         ? "vehicle"
         : "other",
-
     inspectionType:
       initialData?.inspectionType === "detailed" ? "detailed" : "quick",
-
     brand: initialData?.brand || "",
     model: initialData?.model || "",
     manufactureYear: initialData?.manufactureYear || "",
     kilometersDriven: initialData?.kilometersDriven || "",
-
     isPresent: initialData?.isPresent ?? true,
     isDone: initialData?.isDone ?? true,
-
     notes: initialData?.notes || "",
     hasNotes: !!initialData?.notes?.trim(),
-
     quantity,
-
     rawData,
   } as any;
 };
@@ -289,21 +276,14 @@ export default function CreateAssetWizardModal({
   const [step, setStep] = useState(1);
   const [cameraOpen, setCameraOpen] = useState(false);
   const [cameraMode, setCameraMode] = useState<CameraMode>("photos");
-
   const [barcodeScannerOpen, setBarcodeScannerOpen] = useState(false);
-
   const [assetGalleryOpen, setAssetGalleryOpen] = useState(false);
-
   const [photoSlot, setPhotoSlot] = useState<PhotoSlot>(null);
-
   const [submitting, setSubmitting] = useState(false);
   const [detailsExpanded, setDetailsExpanded] = useState(false);
-
   const [keyboardVisible, setKeyboardVisible] = useState(false);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
-
   const [processingImages, setProcessingImages] = useState(false);
-
   const [snackbar, setSnackbar] = useState<{
     message: string;
     type: "success" | "error" | "info";
@@ -313,33 +293,23 @@ export default function CreateAssetWizardModal({
   const soundObjectRef = useRef<any>(null);
   const processingImagesRef = useRef(false);
   const [playingIndex, setPlayingIndex] = useState<number | null>(null);
-
   const scrollRef = useRef<ScrollView>(null);
   const fieldPositions = useRef<Record<string, number>>({});
-
   const [previewImageUri, setPreviewImageUri] = useState<string | null>(null);
-
   const didAutoOpenCameraRef = useRef(false);
-
   const { width, height } = useWindowDimensions();
-
   const isSmallScreen = width < 380 || height < 700;
   const isTablet = width >= 768;
-
   const modalWidth = Math.min(width * 0.97, isTablet ? 900 : 650);
-
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const [isRecording, setIsRecording] = useState(false);
-
   const [imageLoadingMap, setImageLoadingMap] = useState<
     Record<string, boolean>
   >({});
-
   const [draft, setDraft] = useState<AssetDraft>(getInitialDraft(initialData));
   const [activeRecentKey, setActiveRecentKey] = useState<string | null>(
     initialRecentKey ?? null,
   );
-
   const [conditionModalOpen, setConditionModalOpen] = useState(false);
   const [projectEmployers, setProjectEmployers] = useState<string[]>([]);
   const [addConditionMode, setAddConditionMode] = useState(false);
@@ -369,33 +339,22 @@ export default function CreateAssetWizardModal({
     if (visible) {
       setStep(1);
       console.log("WIZARD INITIAL BARCODE:", initialData?.code);
-
       setDraft(getInitialDraft(initialData));
       setActiveRecentKey(initialRecentKey ?? null);
       setImageLoadingMap({});
-
       setIsRecording(false);
-
       setCameraMode("photos");
-
       setPhotoSlot(null);
-
       setSubmitting(false);
-
       setProcessingImages(false);
-
       processingImagesRef.current = false;
-
       setDetailsExpanded(false);
-
       didAutoOpenCameraRef.current = false;
-
       if (autoOpenCamera && !didAutoOpenCameraRef.current) {
         didAutoOpenCameraRef.current = true;
 
         setTimeout(() => {
           setCameraMode("photos");
-
           setCameraOpen(true);
         }, 350);
       }
@@ -476,10 +435,7 @@ export default function CreateAssetWizardModal({
   const otherPreviewSize = useMemo(() => {
     const columns = 4;
     const gridGap = 8;
-
-    // modalCard horizontal padding:
     const modalHorizontalPadding = isSmallScreen ? 28 : 44;
-
     const availableWidth =
       modalWidth - modalHorizontalPadding - gridGap * (columns - 1);
 
@@ -524,17 +480,12 @@ export default function CreateAssetWizardModal({
     : draft.code || "";
 
   const vehicleModalMaxHeight = detailsExpanded ? height * 0.94 : height * 0.86;
-
   const vehicleModalMinHeight = detailsExpanded ? height * 0.9 : height * 0.56;
-
   const otherModalMaxHeight = detailsExpanded ? height * 0.88 : height * 0.72;
-
   const otherModalMinHeight = detailsExpanded ? height * 0.84 : height * 0.7;
-
   const modalMaxHeight = isVehicle
     ? vehicleModalMaxHeight
     : otherModalMaxHeight;
-
   const modalMinHeight = isVehicle
     ? vehicleModalMinHeight
     : otherModalMinHeight;
@@ -623,7 +574,6 @@ export default function CreateAssetWizardModal({
         showSnackbar(t("asset.microphonePermissionMessage"), "error");
         return;
       }
-
       await recorder.prepareToRecordAsync();
       recorder.record();
       setIsRecording(true);
@@ -636,12 +586,10 @@ export default function CreateAssetWizardModal({
     try {
       await recorder.stop();
       setIsRecording(false);
-
       const uri = recorder.uri;
 
       if (uri) {
         await stopVoicePlayback();
-
         setDraft((prev) => ({
           ...prev,
           voiceNotes: [
@@ -688,7 +636,6 @@ export default function CreateAssetWizardModal({
       }
 
       const formattedUri = uri.startsWith("file://") ? uri : `file://${uri}`;
-
       const { sound } = await Audio.Sound.createAsync(
         { uri: formattedUri },
         { shouldPlay: true },
@@ -754,7 +701,6 @@ export default function CreateAssetWizardModal({
     }
 
     const cleanedNotes = (draft.notes || "").trim();
-
     const isVehicleDraft =
       String((draft as any).assetType || "").toLowerCase() === "vehicle";
 
@@ -771,14 +717,11 @@ export default function CreateAssetWizardModal({
     return {
       ...draft,
       client_code: (draft as any).client_code?.trim() || null,
-
       employer: (draft as any).employer?.trim() || null,
       notes: cleanedNotes || undefined,
       hasNotes: cleanedNotes.length > 0,
       code: draft.code?.trim() || undefined,
-
       quantity: undefined,
-
       brand: draft.brand || undefined,
       model: draft.model || undefined,
       manufactureYear: draft.manufactureYear || undefined,
@@ -1162,10 +1105,7 @@ export default function CreateAssetWizardModal({
     >
       <View style={styles.voiceCompactRow}>
         <TouchableOpacity
-          style={[
-            styles.voiceIconBtn,
-            isRecording && styles.voiceRecordingBtn,
-          ]}
+          style={[styles.voiceIconBtn, isRecording && styles.voiceRecordingBtn]}
           onPress={() => {
             Keyboard.dismiss();
 
@@ -1190,10 +1130,7 @@ export default function CreateAssetWizardModal({
 
         {!!draft.voiceNotes?.[0] && !isRecording && (
           <TouchableOpacity
-            style={[
-              styles.voiceSmallAction,
-              styles.voicePlayAction,
-            ]}
+            style={[styles.voiceSmallAction, styles.voicePlayAction]}
             onPress={() => {
               const note = draft.voiceNotes?.[0];
               const uri = note?.uri || note?.url || "";
@@ -1204,21 +1141,14 @@ export default function CreateAssetWizardModal({
             activeOpacity={0.85}
           >
             <Ionicons
-              name={
-                playingIndex === 0
-                  ? "pause-circle"
-                  : "play-circle"
-              }
+              name={playingIndex === 0 ? "pause-circle" : "play-circle"}
               size={18}
               color={ACC}
             />
           </TouchableOpacity>
         )}
 
-        <Text
-          style={styles.voiceCompactText}
-          numberOfLines={1}
-        >
+        <Text style={styles.voiceCompactText} numberOfLines={1}>
           {getShortVoiceName()}
         </Text>
 
@@ -1228,11 +1158,7 @@ export default function CreateAssetWizardModal({
             onPress={() => removeVoiceNote(0)}
             activeOpacity={0.85}
           >
-            <Ionicons
-              name="trash-outline"
-              size={18}
-              color="#FF4444"
-            />
+            <Ionicons name="trash-outline" size={18} color="#FF4444" />
           </TouchableOpacity>
         )}
       </View>
@@ -1298,13 +1224,8 @@ export default function CreateAssetWizardModal({
   // Shared by the Quick and Detailed tabs, for vehicles and other assets.
   const renderNameField = () => (
     <View style={styles.topQuickRow}>
-      <View
-        style={{ flex: 1 }}
-        onLayout={setFieldPosition("name")}
-      >
-        <Text style={styles.fieldLabel}>
-          {t("asset.assetName")}
-        </Text>
+      <View style={{ flex: 1 }} onLayout={setFieldPosition("name")}>
+        <Text style={styles.fieldLabel}>{t("asset.assetName")}</Text>
 
         {isVehicleAsset ? (
           <View style={styles.assetNameInputWrap}>
@@ -1341,11 +1262,7 @@ export default function CreateAssetWizardModal({
                   }));
                 }}
               >
-                <Ionicons
-                  name="close-circle"
-                  size={25}
-                  color={MUTED}
-                />
+                <Ionicons name="close-circle" size={25} color={MUTED} />
               </TouchableOpacity>
             )}
           </View>
@@ -1392,15 +1309,10 @@ export default function CreateAssetWizardModal({
                 returnKeyType="done"
               />
 
-              <Text
-                style={styles.assetSelectedMeta}
-                numberOfLines={1}
-              >
+              <Text style={styles.assetSelectedMeta} numberOfLines={1}>
                 {(draft as any).type || "Type"}
 
-                {(draft as any).category
-                  ? ` • ${(draft as any).category}`
-                  : ""}
+                {(draft as any).category ? ` • ${(draft as any).category}` : ""}
               </Text>
             </View>
 
@@ -1415,11 +1327,7 @@ export default function CreateAssetWizardModal({
                 }}
                 activeOpacity={0.85}
               >
-                <Ionicons
-                  name="chevron-down"
-                  size={18}
-                  color={ACC}
-                />
+                <Ionicons name="chevron-down" size={18} color={ACC} />
               </TouchableOpacity>
             )}
           </View>
@@ -1506,110 +1414,108 @@ export default function CreateAssetWizardModal({
         animationType="fade"
         statusBarTranslucent
       >
-          <View style={styles.overlay}>
-            {/* Backdrop only: tapping outside the card dismisses the keyboard.
+        <View style={styles.overlay}>
+          {/* Backdrop only: tapping outside the card dismisses the keyboard.
                 It sits behind the card so it never competes with the ScrollView. */}
-            <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-              <View style={StyleSheet.absoluteFill} />
-            </TouchableWithoutFeedback>
+          <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+            <View style={StyleSheet.absoluteFill} />
+          </TouchableWithoutFeedback>
 
-            <KeyboardAvoidingView
-              style={styles.keyboardWrap}
-              behavior={Platform.OS === "ios" ? "padding" : undefined}
-              keyboardVerticalOffset={Platform.OS === "ios" ? 10 : 0}
-              enabled={Platform.OS === "ios"}
-              pointerEvents="box-none"
+          <KeyboardAvoidingView
+            style={styles.keyboardWrap}
+            behavior={Platform.OS === "ios" ? "padding" : undefined}
+            keyboardVerticalOffset={Platform.OS === "ios" ? 10 : 0}
+            enabled={Platform.OS === "ios"}
+            pointerEvents="box-none"
+          >
+            <View
+              style={[
+                styles.modalCard,
+                {
+                  width: modalWidth,
+
+                  maxHeight: modalMaxHeight,
+                  minHeight: modalMinHeight,
+
+                  borderRadius: isSmallScreen ? 18 : 24,
+                  padding: isSmallScreen ? 14 : 22,
+                },
+                !detailsExpanded && styles.modalCardCompact,
+              ]}
             >
-                <View
-                  style={[
-                    styles.modalCard,
-                    {
-                      width: modalWidth,
+              <View style={styles.header}>
+                <View style={{ flex: 1 }}>
+                  <View style={styles.titleRow}>
+                    <Text style={styles.title}>
+                      {mode === "edit"
+                        ? t("asset.editAsset")
+                        : t("asset.createAsset")}
+                    </Text>
+                    <View style={styles.assetIdentityRow}>
+                      {/* Barcode */}
 
-                      maxHeight: modalMaxHeight,
-                      minHeight: modalMinHeight,
-
-                      borderRadius: isSmallScreen ? 18 : 24,
-                      padding: isSmallScreen ? 14 : 22,
-                    },
-                    !detailsExpanded && styles.modalCardCompact,
-                  ]}
-                >
-                  <View style={styles.header}>
-                    <View style={{ flex: 1 }}>
-                      <View style={styles.titleRow}>
-                        <Text style={styles.title}>
-                          {mode === "edit"
-                            ? t("asset.editAsset")
-                            : t("asset.createAsset")}
-                        </Text>
-                        <View style={styles.assetIdentityRow}>
-                          {/* Barcode */}
-
-                          <View style={styles.assetIdentityField}>
-                            {/* <Text style={styles.assetIdentityLabel}>
+                      <View style={styles.assetIdentityField}>
+                        {/* <Text style={styles.assetIdentityLabel}>
                               Barcode
                             </Text> */}
 
-                            <View style={styles.assetCodeRow}>
-                              <TextInput
-                                value={displayedBarcode}
-                                onChangeText={(text) => {
-                                  if (hasClientCode) {
-                                    return;
-                                  }
+                        <View style={styles.assetCodeRow}>
+                          <TextInput
+                            value={displayedBarcode}
+                            onChangeText={(text) => {
+                              if (hasClientCode) {
+                                return;
+                              }
 
-                                  setDraft((prev) => ({
-                                    ...prev,
-                                    code: text,
-                                  }));
-                                }}
-                                editable={!hasClientCode}
-                                placeholder={t("scanner.modes.barcode")}
-                                placeholderTextColor="#767B91"
-                                style={[
-                                  styles.assetCodeInput,
-                                  hasClientCode &&
-                                    styles.assetCodeInputDisabled,
-                                ]}
-                                returnKeyType="done"
-                                autoCapitalize="none"
-                                autoCorrect={false}
-                              />
-                              <TouchableOpacity
-                                style={[
-                                  styles.assetCodeScanBtn,
-                                  hasClientCode &&
-                                    styles.assetCodeScanBtnDisabled,
-                                ]}
-                                onPress={() => {
-                                  if (hasClientCode) {
-                                    return;
-                                  }
+                              setDraft((prev) => ({
+                                ...prev,
+                                code: text,
+                              }));
+                            }}
+                            editable={!hasClientCode}
+                            placeholder={t("scanner.modes.barcode")}
+                            placeholderTextColor="#767B91"
+                            style={[
+                              styles.assetCodeInput,
+                              hasClientCode && styles.assetCodeInputDisabled,
+                            ]}
+                            returnKeyType="done"
+                            autoCapitalize="none"
+                            autoCorrect={false}
+                          />
+                          <TouchableOpacity
+                            style={[
+                              styles.assetCodeScanBtn,
+                              hasClientCode && styles.assetCodeScanBtnDisabled,
+                            ]}
+                            onPress={() => {
+                              if (hasClientCode) {
+                                return;
+                              }
 
-                                  Keyboard.dismiss();
-                                  setBarcodeScannerOpen(true);
-                                }}
-                                activeOpacity={0.85}
-                                disabled={hasClientCode}
-                              >
-                                <Ionicons
-                                  name="barcode-outline"
-                                  size={17}
-                                  color="#ffffff"
-                                />
-                              </TouchableOpacity>
-                            </View>
-                          </View>
+                              Keyboard.dismiss();
+                              setBarcodeScannerOpen(true);
+                            }}
+                            activeOpacity={0.85}
+                            disabled={hasClientCode}
+                          >
+                            <Ionicons
+                              name="barcode-outline"
+                              size={17}
+                              color="#ffffff"
+                            />
+                          </TouchableOpacity>
+                        </View>
+                      </View>
 
-                          {/* Client Code */}
+                      {/* Client Code */}
 
-                          {/* <View style={styles.clientCodeField}> */}
-                          {/* <Text style={styles.assetIdentityLabel}>
+                      {/* <View style={styles.clientCodeField}> */}
+                      {/* <Text style={styles.assetIdentityLabel}>
                               Client Code
                             </Text> */}
 
-                          {/* <View style={styles.clientCodeDisplay}>
+                      {/* <View style={styles.clientCodeDisplay}>
                               <Text
                                 style={styles.clientCodeText}
                                 numberOfLines={1}
@@ -1618,9 +1524,9 @@ export default function CreateAssetWizardModal({
                               </Text>
                             </View>
                           </View> */}
-                        </View>
+                    </View>
 
-                        {/* <View style={styles.categoryBadge}>
+                    {/* <View style={styles.categoryBadge}>
                           <Text
                             style={styles.categoryBadgeText}
                             numberOfLines={1}
@@ -1628,85 +1534,85 @@ export default function CreateAssetWizardModal({
                             {displayCategory}
                           </Text>
                         </View> */}
-                      </View>
-                    </View>
-
-                    <TouchableOpacity
-                      onPress={handleClose}
-                      style={styles.closeBtn}
-                      activeOpacity={0.8}
-                    >
-                      <Text style={styles.closeText}>✕</Text>
-                    </TouchableOpacity>
                   </View>
+                </View>
 
-                  {renderInspectionTabs()}
+                <TouchableOpacity
+                  onPress={handleClose}
+                  style={styles.closeBtn}
+                  activeOpacity={0.8}
+                >
+                  <Text style={styles.closeText}>✕</Text>
+                </TouchableOpacity>
+              </View>
 
-                  <ScrollView
-                    ref={scrollRef}
-                    style={styles.scrollView}
-                    contentContainerStyle={[
-                      styles.scrollContent,
-                      {
-                        paddingBottom: keyboardVisible
-                          ? Math.max(180, keyboardHeight * 0.65)
-                          : 90,
-                      },
-                    ]}
-                    showsVerticalScrollIndicator={false}
-                    keyboardShouldPersistTaps="handled"
-                    keyboardDismissMode="interactive"
-                    nestedScrollEnabled
-                    automaticallyAdjustKeyboardInsets={Platform.OS === "ios"}
-                  >
-                    {isQuickInspection ? (
-                      <>
-                        {renderQuickInspection()}
-                        {mode === "edit" && renderStatusRow()}
-                      </>
-                    ) : (
-                    <>
-                      {renderNameField()}
+              {renderInspectionTabs()}
 
-                      {!isVehicleAsset && (
-                        <OtherAssetForm
-                          draft={draft}
-                          setDraft={setDraft}
-                          detailsExpanded={detailsExpanded}
-                          employers={projectEmployers}
-                          setDetailsExpanded={setDetailsExpanded}
-                          assetLocations={assetLocations}
-                          showSnackbar={showSnackbar}
-                          previewSize={otherPreviewSize}
-                          imageLoadingMap={imageLoadingMap}
-                          setImageLoading={setImageLoading}
-                          height={height}
-                          openOtherPhotoCamera={openOtherPhotoCamera}
-                          onPreviewImage={setPreviewImageUri}
-                          // renderBeforeDetailsButton={renderStatusRow}
-                        />
-                      )}
+              <ScrollView
+                ref={scrollRef}
+                style={styles.scrollView}
+                contentContainerStyle={[
+                  styles.scrollContent,
+                  {
+                    paddingBottom: keyboardVisible
+                      ? Math.max(180, keyboardHeight * 0.65)
+                      : 90,
+                  },
+                ]}
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+                keyboardDismissMode="interactive"
+                nestedScrollEnabled
+                automaticallyAdjustKeyboardInsets={Platform.OS === "ios"}
+              >
+                {isQuickInspection ? (
+                  <>
+                    {renderQuickInspection()}
+                    {mode === "edit" && renderStatusRow()}
+                  </>
+                ) : (
+                  <>
+                    {renderNameField()}
 
-                      {isVehicle && (
-                        <VehicleAssetForm
-                          draft={draft}
-                          setDraft={setDraft}
-                          detailsExpanded={detailsExpanded}
-                          previewSize={previewSize}
-                          setDetailsExpanded={setDetailsExpanded}
-                          imageLoadingMap={imageLoadingMap}
-                          setImageLoading={setImageLoading}
-                          manufactureYears={manufactureYears}
-                          height={height}
-                          openVehiclePhotoCamera={openVehiclePhotoCamera}
-                          onPreviewImage={setPreviewImageUri}
-                          // renderBeforeDetailsButton={renderStatusRow}
-                          // t={t}
-                        />
-                      )}
-                      {mode === "edit" && renderStatusRow()}
+                    {!isVehicleAsset && (
+                      <OtherAssetForm
+                        draft={draft}
+                        setDraft={setDraft}
+                        detailsExpanded={detailsExpanded}
+                        employers={projectEmployers}
+                        setDetailsExpanded={setDetailsExpanded}
+                        assetLocations={assetLocations}
+                        showSnackbar={showSnackbar}
+                        previewSize={otherPreviewSize}
+                        imageLoadingMap={imageLoadingMap}
+                        setImageLoading={setImageLoading}
+                        height={height}
+                        openOtherPhotoCamera={openOtherPhotoCamera}
+                        onPreviewImage={setPreviewImageUri}
+                        // renderBeforeDetailsButton={renderStatusRow}
+                      />
+                    )}
 
-                      {/* {mode === "edit" && (
+                    {isVehicle && (
+                      <VehicleAssetForm
+                        draft={draft}
+                        setDraft={setDraft}
+                        detailsExpanded={detailsExpanded}
+                        previewSize={previewSize}
+                        setDetailsExpanded={setDetailsExpanded}
+                        imageLoadingMap={imageLoadingMap}
+                        setImageLoading={setImageLoading}
+                        manufactureYears={manufactureYears}
+                        height={height}
+                        openVehiclePhotoCamera={openVehiclePhotoCamera}
+                        onPreviewImage={setPreviewImageUri}
+                        // renderBeforeDetailsButton={renderStatusRow}
+                        // t={t}
+                      />
+                    )}
+                    {mode === "edit" && renderStatusRow()}
+
+                    {/* {mode === "edit" && (
                         <View style={styles.statusInlineRow}>
                           <TouchableOpacity
                             style={styles.doneInlineBtn}
@@ -1792,186 +1698,186 @@ export default function CreateAssetWizardModal({
                         </View>
                       )} */}
 
-                      {detailsExpanded && (
-                        <>
-                          <View style={styles.conditionBoxFull}>
-                            <Text style={styles.fieldLabel}>
-                              {t("asset.condition")}
-                            </Text>
-
-                            <TouchableOpacity
-                              style={styles.conditionSelectInput}
-                              onPress={() => {
-                                setConditionModalOpen(true);
-                                setAddConditionMode(false);
-                                setNewConditionText("");
-                                Keyboard.dismiss();
-                              }}
-                              activeOpacity={0.85}
-                            >
-                              <Text
-                                style={[
-                                  styles.conditionSelectText,
-                                  !draft.condition &&
-                                    styles.vehicleDropdownPlaceholder,
-                                ]}
-                                numberOfLines={1}
-                              >
-                                {draft.condition
-                                  ? translateCondition(draft.condition, t)
-                                  : t("asset.chooseCondition")}
-                              </Text>
-
-                              <Ionicons
-                                name="chevron-down"
-                                size={16}
-                                color={TEXT}
-                              />
-                            </TouchableOpacity>
-                          </View>
-
-                          <View
-                            style={styles.notesInputWrap}
-                            onLayout={setFieldPosition("notes")}
-                          >
-                            <Text style={styles.fieldLabel}>
-                              {t("projectScreen.stats.notes")}
-                            </Text>
-
-                            <TextInput
-                              placeholder={t("asset.typeNotesHere")}
-                              placeholderTextColor="#767B91"
-                              value={draft.notes || ""}
-                              onChangeText={(text) => {
-                                const hasNotes = text.trim().length > 0;
-
-                                setDraft((prev) => ({
-                                  ...prev,
-                                  notes: text,
-                                  hasNotes,
-                                }));
-                              }}
-                              onFocus={() => {
-                                scrollToField("notes", 20);
-                              }}
-                              style={styles.notesTextArea}
-                              multiline
-                              textAlignVertical="top"
-                              returnKeyType="default"
-                              blurOnSubmit={false}
-                            />
-                          </View>
-
-                          {renderVoiceRow()}
-                        </>
-                      )}
-                    </>
-                    )}
-                  </ScrollView>
-                  {!keyboardVisible && (
-                    <View style={styles.footer}>
-                      {(!isVehicle || isQuickInspection) && (
-                        <TouchableOpacity
-                          style={[
-                            styles.footerIconBtn,
-                            processingImages && { opacity: 0.6 },
-                          ]}
-                          onPress={
-                            isQuickInspection
-                              ? openQuickPhotoCamera
-                              : openPhotoCamera
-                          }
-                          activeOpacity={0.85}
-                          disabled={processingImages}
-                        >
-                          <MaterialIcons
-                            name="photo-camera"
-                            size={18}
-                            color="#fff"
-                          />
-
-                          <Text style={styles.footerIconBtnText}>
-                            {t("asset.openCamera")}
+                    {detailsExpanded && (
+                      <>
+                        <View style={styles.conditionBoxFull}>
+                          <Text style={styles.fieldLabel}>
+                            {t("asset.condition")}
                           </Text>
-                        </TouchableOpacity>
-                      )}
 
-                      <TouchableOpacity
-                        style={[
-                          styles.primaryBtn,
-                          styles.finishBtn,
-                          (submitting || processingImages) && {
-                            opacity: 0.6,
-                          },
-                        ]}
-                        onPress={handleFinish}
-                        disabled={submitting || processingImages}
-                      >
-                        <Text style={styles.primaryText}>
-                          {processingImages
-                            ? t("asset.processingPhotos")
-                            : submitting
-                              ? t("asset.saving") || "Saving..."
-                              : mode === "edit"
-                                ? t("asset.saveChanges")
-                                : t("asset.finish")}
-                        </Text>
-                      </TouchableOpacity>
+                          <TouchableOpacity
+                            style={styles.conditionSelectInput}
+                            onPress={() => {
+                              setConditionModalOpen(true);
+                              setAddConditionMode(false);
+                              setNewConditionText("");
+                              Keyboard.dismiss();
+                            }}
+                            activeOpacity={0.85}
+                          >
+                            <Text
+                              style={[
+                                styles.conditionSelectText,
+                                !draft.condition &&
+                                  styles.vehicleDropdownPlaceholder,
+                              ]}
+                              numberOfLines={1}
+                            >
+                              {draft.condition
+                                ? translateCondition(draft.condition, t)
+                                : t("asset.chooseCondition")}
+                            </Text>
 
-                      <TouchableOpacity
-                        style={[
-                          styles.primaryBtn,
-                          styles.finishBtn,
-                          (submitting || processingImages) && {
-                            opacity: 0.6,
-                          },
-                        ]}
-                        onPress={handleFooterSave}
-                        disabled={submitting || processingImages}
-                      >
-                        <Text style={styles.primaryText}>
-                          {processingImages
-                            ? t("asset.processingPhotos")
-                            : submitting
-                              ? t("asset.saving")
-                              : mode === "edit"
-                                ? t("asset.saveAndNext")
-                                : t("asset.saveAndNewAsset")}
-                        </Text>
-                      </TouchableOpacity>
-                    </View>
+                            <Ionicons
+                              name="chevron-down"
+                              size={16}
+                              color={TEXT}
+                            />
+                          </TouchableOpacity>
+                        </View>
+
+                        <View
+                          style={styles.notesInputWrap}
+                          onLayout={setFieldPosition("notes")}
+                        >
+                          <Text style={styles.fieldLabel}>
+                            {t("projectScreen.stats.notes")}
+                          </Text>
+
+                          <TextInput
+                            placeholder={t("asset.typeNotesHere")}
+                            placeholderTextColor="#767B91"
+                            value={draft.notes || ""}
+                            onChangeText={(text) => {
+                              const hasNotes = text.trim().length > 0;
+
+                              setDraft((prev) => ({
+                                ...prev,
+                                notes: text,
+                                hasNotes,
+                              }));
+                            }}
+                            onFocus={() => {
+                              scrollToField("notes", 20);
+                            }}
+                            style={styles.notesTextArea}
+                            multiline
+                            textAlignVertical="top"
+                            returnKeyType="default"
+                            blurOnSubmit={false}
+                          />
+                        </View>
+
+                        {renderVoiceRow()}
+                      </>
+                    )}
+                  </>
+                )}
+              </ScrollView>
+              {!keyboardVisible && (
+                <View style={styles.footer}>
+                  {(!isVehicle || isQuickInspection) && (
+                    <TouchableOpacity
+                      style={[
+                        styles.footerIconBtn,
+                        processingImages && { opacity: 0.6 },
+                      ]}
+                      onPress={
+                        isQuickInspection
+                          ? openQuickPhotoCamera
+                          : openPhotoCamera
+                      }
+                      activeOpacity={0.85}
+                      disabled={processingImages}
+                    >
+                      <MaterialIcons
+                        name="photo-camera"
+                        size={18}
+                        color="#fff"
+                      />
+
+                      <Text style={styles.footerIconBtnText}>
+                        {t("asset.openCamera")}
+                      </Text>
+                    </TouchableOpacity>
                   )}
-                  {processingImages && (
-                    <View style={styles.processingOverlay}>
-                      <View style={styles.processingBox}>
-                        <ActivityIndicator size="large" color={ACC} />
 
-                        <Text style={styles.processingText}>
-                          {t("asset.optimizing")}
-                        </Text>
-                      </View>
-                    </View>
-                  )}
-                </View>
-            </KeyboardAvoidingView>
+                  <TouchableOpacity
+                    style={[
+                      styles.primaryBtn,
+                      styles.finishBtn,
+                      (submitting || processingImages) && {
+                        opacity: 0.6,
+                      },
+                    ]}
+                    onPress={handleFinish}
+                    disabled={submitting || processingImages}
+                  >
+                    <Text style={styles.primaryText}>
+                      {processingImages
+                        ? t("asset.processingPhotos")
+                        : submitting
+                          ? t("asset.saving") || "Saving..."
+                          : mode === "edit"
+                            ? t("asset.saveChanges")
+                            : t("asset.finish")}
+                    </Text>
+                  </TouchableOpacity>
 
-            {snackbar && (
-              <View style={styles.snackbarModalOverlay} pointerEvents="none">
-                <View
-                  style={[
-                    styles.snackbar,
-                    snackbar.type === "error"
-                      ? styles.snackbarError
-                      : snackbar.type === "success"
-                        ? styles.snackbarSuccess
-                        : styles.snackbarInfo,
-                  ]}
-                >
-                  <Text style={styles.snackbarText}>{snackbar.message}</Text>
+                  <TouchableOpacity
+                    style={[
+                      styles.primaryBtn,
+                      styles.finishBtn,
+                      (submitting || processingImages) && {
+                        opacity: 0.6,
+                      },
+                    ]}
+                    onPress={handleFooterSave}
+                    disabled={submitting || processingImages}
+                  >
+                    <Text style={styles.primaryText}>
+                      {processingImages
+                        ? t("asset.processingPhotos")
+                        : submitting
+                          ? t("asset.saving")
+                          : mode === "edit"
+                            ? t("asset.saveAndNext")
+                            : t("asset.saveAndNewAsset")}
+                    </Text>
+                  </TouchableOpacity>
                 </View>
+              )}
+              {processingImages && (
+                <View style={styles.processingOverlay}>
+                  <View style={styles.processingBox}>
+                    <ActivityIndicator size="large" color={ACC} />
+
+                    <Text style={styles.processingText}>
+                      {t("asset.optimizing")}
+                    </Text>
+                  </View>
+                </View>
+              )}
+            </View>
+          </KeyboardAvoidingView>
+
+          {snackbar && (
+            <View style={styles.snackbarModalOverlay} pointerEvents="none">
+              <View
+                style={[
+                  styles.snackbar,
+                  snackbar.type === "error"
+                    ? styles.snackbarError
+                    : snackbar.type === "success"
+                      ? styles.snackbarSuccess
+                      : styles.snackbarInfo,
+                ]}
+              >
+                <Text style={styles.snackbarText}>{snackbar.message}</Text>
               </View>
-            )}
-          </View>
+            </View>
+          )}
+        </View>
       </Modal>
 
       <Modal

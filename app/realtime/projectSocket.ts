@@ -55,17 +55,17 @@ export async function connectProjectSocket(projectIds: string[] = []) {
 
   console.log("[socket] connecting to", getSocketBaseUrl());
 
- socket = io(getSocketBaseUrl(), {
-  transports: ["polling", "websocket"],
-  auth: {
-    token,
-  },
-  reconnection: true,
-  reconnectionAttempts: 10,
-  reconnectionDelay: 1500,
-  reconnectionDelayMax: 10000,
-  timeout: 20000,
-});
+  socket = io(getSocketBaseUrl(), {
+    transports: ["polling", "websocket"],
+    auth: {
+      token,
+    },
+    reconnection: true,
+    reconnectionAttempts: 10,
+    reconnectionDelay: 1500,
+    reconnectionDelayMax: 10000,
+    timeout: 20000,
+  });
 
   socket.on("connect", () => {
     console.log("[socket] connected", socket?.id);
@@ -79,14 +79,14 @@ export async function connectProjectSocket(projectIds: string[] = []) {
     console.log("[socket] disconnected", reason);
   });
 
-socket.on("connect_error", (error: any) => {
-  console.log("[socket] connect error", {
-    message: error?.message,
-    description: error?.description,
-    context: error?.context,
-    url: getSocketBaseUrl(),
+  socket.on("connect_error", (error: any) => {
+    console.log("[socket] connect error", {
+      message: error?.message,
+      description: error?.description,
+      context: error?.context,
+      url: getSocketBaseUrl(),
+    });
   });
-});
 
   socket.on("project:changed", async (payload: ProjectChangedPayload) => {
     try {

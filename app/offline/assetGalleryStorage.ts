@@ -1,21 +1,16 @@
 // offline/assetGalleryStorage.ts
 
-
 import {
   AssetCategoryItem,
   AssetTypeItem,
   AssetNameItem,
 } from "../../api/assetCategory.api";
 
-
 // -----------------------------------------------------------------------------
 // Database
 // -----------------------------------------------------------------------------
 
-import {
-  offlineDb as db,
-  configureOfflineDb,
-} from "./database";
+import { offlineDb as db, configureOfflineDb } from "./database";
 
 import { runDbTask } from "./dbQueue";
 
@@ -29,8 +24,6 @@ export type OfflineAssetTaxonomy = {
   names: AssetNameItem[];
 };
 
-
-
 type AssetTaxonomyRow = {
   id: string;
   data: string;
@@ -41,20 +34,16 @@ type AssetTaxonomyRow = {
 // Constants
 // -----------------------------------------------------------------------------
 
-const TAXONOMY_CACHE_ID =
-  "asset_taxonomy";
+const TAXONOMY_CACHE_ID = "asset_taxonomy";
 
 // -----------------------------------------------------------------------------
 // Init
 // -----------------------------------------------------------------------------
 let initialized = false;
 
-let initializationPromise:
-  | Promise<void>
-  | null = null;
+let initializationPromise: Promise<void> | null = null;
 
-export function initAssetGalleryStorage():
-  Promise<void> {
+export function initAssetGalleryStorage(): Promise<void> {
   if (initialized) {
     return Promise.resolve();
   }
@@ -63,17 +52,16 @@ export function initAssetGalleryStorage():
     return initializationPromise;
   }
 
-  initializationPromise =
-    (async () => {
-      await configureOfflineDb();
+  initializationPromise = (async () => {
+    await configureOfflineDb();
 
-      await runDbTask(async () => {
-        if (initialized) {
-          return;
-        }
+    await runDbTask(async () => {
+      if (initialized) {
+        return;
+      }
 
-        try {
-          await db.execAsync(`
+      try {
+        await db.execAsync(`
             CREATE TABLE IF NOT EXISTS offline_asset_taxonomy (
               id TEXT PRIMARY KEY NOT NULL,
               data TEXT NOT NULL,
@@ -81,71 +69,47 @@ export function initAssetGalleryStorage():
             );
           `);
 
-          initialized = true;
+        initialized = true;
 
-          console.log(
-            "✅ Asset gallery offline storage initialized",
-          );
-        } catch (error) {
-          initialized = false;
+        console.log("✅ Asset gallery offline storage initialized");
+      } catch (error) {
+        initialized = false;
 
-          console.error(
-            "Asset gallery storage initialization failed:",
-            error,
-          );
+        console.error("Asset gallery storage initialization failed:", error);
 
-          throw error;
-        }
-      });
-    })().catch((error) => {
-      initializationPromise = null;
-      throw error;
+        throw error;
+      }
     });
+  })().catch((error) => {
+    initializationPromise = null;
+    throw error;
+  });
 
   return initializationPromise;
 }
-
-
-
-
-
-
-
 
 // -----------------------------------------------------------------------------
 // Taxonomy
 // -----------------------------------------------------------------------------
 
-export async function saveAssetTaxonomyOffline(
-  data: {
-    categories?: AssetCategoryItem[];
-    types?: AssetTypeItem[];
-    names?: AssetNameItem[];
-  },
-): Promise<void> {
+export async function saveAssetTaxonomyOffline(data: {
+  categories?: AssetCategoryItem[];
+  types?: AssetTypeItem[];
+  names?: AssetNameItem[];
+}): Promise<void> {
   await initAssetGalleryStorage();
 
-  const normalized:
-    OfflineAssetTaxonomy = {
-    categories:
-      Array.isArray(data?.categories)
-        ? data.categories
-        : [],
+  const normalized: OfflineAssetTaxonomy = {
+    categories: Array.isArray(data?.categories) ? data.categories : [],
 
-    types:
-      Array.isArray(data?.types)
-        ? data.types
-        : [],
+    types: Array.isArray(data?.types) ? data.types : [],
 
-    names:
-      Array.isArray(data?.names)
-        ? data.names
-        : [],
+    names: Array.isArray(data?.names) ? data.names : [],
   };
 
- await runDbTask(() =>
-  db.runAsync(
-    `
+  await runDbTask(() =>
+    db.runAsync(
+      `
       INSERT OR REPLACE
       INTO offline_asset_taxonomy (
         id,
@@ -154,24 +118,16 @@ export async function saveAssetTaxonomyOffline(
       )
       VALUES (?, ?, ?);
     `,
-    [
-      TAXONOMY_CACHE_ID,
-      JSON.stringify(normalized),
-      Date.now(),
-    ],
-  ),
-);
+      [TAXONOMY_CACHE_ID, JSON.stringify(normalized), Date.now()],
+    ),
+  );
 }
 
-export async function getAssetTaxonomyOffline():
-  Promise<OfflineAssetTaxonomy | null> {
+export async function getAssetTaxonomyOffline(): Promise<OfflineAssetTaxonomy | null> {
   await initAssetGalleryStorage();
 
-  const row =
-    await db.getFirstAsync<
-      AssetTaxonomyRow
-    >(
-      `
+  const row = await db.getFirstAsync<AssetTaxonomyRow>(
+    `
         SELECT
           id,
           data,
@@ -180,94 +136,59 @@ export async function getAssetTaxonomyOffline():
         WHERE id = ?
         LIMIT 1;
       `,
-      [
-        TAXONOMY_CACHE_ID,
-      ],
-    );
+    [TAXONOMY_CACHE_ID],
+  );
 
-    console.log(
-  "[AssetGalleryOffline] reading taxonomy",
-);
+  console.log("[AssetGalleryOffline] reading taxonomy");
 
   if (!row) {
     return null;
   }
 
   try {
-    const parsed =
-      JSON.parse(row.data);
+    const parsed = JSON.parse(row.data);
 
     return {
-      categories:
-        Array.isArray(
-          parsed?.categories,
-        )
-          ? parsed.categories
-          : [],
+      categories: Array.isArray(parsed?.categories) ? parsed.categories : [],
 
-      types:
-        Array.isArray(
-          parsed?.types,
-        )
-          ? parsed.types
-          : [],
+      types: Array.isArray(parsed?.types) ? parsed.types : [],
 
-      names:
-        Array.isArray(
-          parsed?.names,
-        )
-          ? parsed.names
-          : [],
+      names: Array.isArray(parsed?.names) ? parsed.names : [],
     };
   } catch (error) {
-    console.warn(
-      "[AssetGalleryOffline] Invalid taxonomy cache",
-      error,
-    );
+    console.warn("[AssetGalleryOffline] Invalid taxonomy cache", error);
 
     return null;
   }
 }
 
-export async function clearAssetTaxonomyOffline():
-  Promise<void> {
+export async function clearAssetTaxonomyOffline(): Promise<void> {
   await initAssetGalleryStorage();
 
- await runDbTask(() =>
-  db.runAsync(
-    `
+  await runDbTask(() =>
+    db.runAsync(
+      `
       DELETE FROM offline_asset_taxonomy
       WHERE id = ?;
     `,
-    [TAXONOMY_CACHE_ID],
-  ),
-);
+      [TAXONOMY_CACHE_ID],
+    ),
+  );
 }
 
-export async function hasAssetTaxonomyOffline():
-  Promise<boolean> {
+export async function hasAssetTaxonomyOffline(): Promise<boolean> {
   await initAssetGalleryStorage();
 
-  const row =
-    await db.getFirstAsync<{
-      count: number | string;
-    }>(
-      `
+  const row = await db.getFirstAsync<{
+    count: number | string;
+  }>(
+    `
         SELECT COUNT(*) AS count
         FROM offline_asset_taxonomy
         WHERE id = ?;
       `,
-      [
-        TAXONOMY_CACHE_ID,
-      ],
-    );
-
-  return (
-    Number(
-      row?.count ?? 0,
-    ) > 0
+    [TAXONOMY_CACHE_ID],
   );
+
+  return Number(row?.count ?? 0) > 0;
 }
-
-
-

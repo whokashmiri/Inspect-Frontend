@@ -1,18 +1,10 @@
-
 //offline/authStorage.ts
 import * as SecureStore from "expo-secure-store";
 
 import { runDbTask } from "./dbQueue";
-import {
-  CachedCompany,
-  CachedUser,
-  OfflineSessionMeta,
-} from "./types";
+import { CachedCompany, CachedUser, OfflineSessionMeta } from "./types";
 
-import {
-  offlineDb as db,
-  configureOfflineDb,
-} from "./database";
+import { offlineDb as db, configureOfflineDb } from "./database";
 
 const KEYS = {
   accessToken: "auth.accessToken",
@@ -24,13 +16,9 @@ const KEYS = {
 const OFFLINE_AUTH_DAYS = 14;
 
 let initialized = false;
+let initializationPromise: Promise<void> | null = null;
 
-let initializationPromise:
-  | Promise<void>
-  | null = null;
-
-export function initAuthStorage():
-  Promise<void> {
+export function initAuthStorage(): Promise<void> {
   if (initialized) {
     return Promise.resolve();
   }
@@ -39,24 +27,23 @@ export function initAuthStorage():
     return initializationPromise;
   }
 
-  initializationPromise =
-    (async () => {
-      /*
-       * Configure shared SQLite connection first.
-       *
-       * Important:
-       * configureOfflineDb() must happen BEFORE
-       * runDbTask() to avoid nested queue calls.
-       */
-      await configureOfflineDb();
+  initializationPromise = (async () => {
+    /*
+     * Configure shared SQLite connection first.
+     *
+     * Important:
+     * configureOfflineDb() must happen BEFORE
+     * runDbTask() to avoid nested queue calls.
+     */
+    await configureOfflineDb();
 
-      await runDbTask(async () => {
-        if (initialized) {
-          return;
-        }
+    await runDbTask(async () => {
+      if (initialized) {
+        return;
+      }
 
-        try {
-          await db.execAsync(`
+      try {
+        await db.execAsync(`
             CREATE TABLE IF NOT EXISTS offline_user (
               id TEXT PRIMARY KEY NOT NULL,
               data TEXT NOT NULL,
@@ -80,26 +67,26 @@ export function initAuthStorage():
             ON offline_companies(userId);
           `);
 
-          initialized = true;
-        } catch (error) {
-          initialized = false;
+        initialized = true;
+      } catch (error) {
+        initialized = false;
 
-          console.error(
-            "Auth storage init failed:",
-            error,
-          );
+        console.error("Auth storage init failed:", error);
 
-          throw error;
-        }
-      });
-    })().catch((error) => {
-      initializationPromise = null;
-      throw error;
+        throw error;
+      }
     });
+  })().catch((error) => {
+    initializationPromise = null;
+    throw error;
+  });
 
   return initializationPromise;
 }
-export async function saveTokens(accessToken: string, refreshToken?: string | null) {
+export async function saveTokens(
+  accessToken: string,
+  refreshToken?: string | null,
+) {
   await SecureStore.setItemAsync(KEYS.accessToken, accessToken);
 
   if (refreshToken) {
@@ -127,8 +114,8 @@ export async function saveCachedUser(user: CachedUser) {
     db.runAsync(
       `INSERT OR REPLACE INTO offline_user (id, data, updatedAt)
        VALUES (?, ?, ?)`,
-      [user.id, JSON.stringify(user), Date.now()]
-    )
+      [user.id, JSON.stringify(user), Date.now()],
+    ),
   );
 }
 
@@ -136,7 +123,7 @@ export async function getCachedUser(): Promise<CachedUser | null> {
   await initAuthStorage();
 
   const row = await db.getFirstAsync<{ data: string }>(
-    `SELECT data FROM offline_user LIMIT 1`
+    `SELECT data FROM offline_user LIMIT 1`,
   );
 
   if (!row?.data) return null;
@@ -154,35 +141,35 @@ export async function clearCachedUser() {
   await runDbTask(() => db.runAsync(`DELETE FROM offline_user`));
 }
 
-
-
 export async function saveCachedCompanies(
   userId: string,
-  companies: CachedCompany[]
+  companies: CachedCompany[],
 ) {
   await initAuthStorage();
 
   await runDbTask(async () => {
-    await db.runAsync(`DELETE FROM offline_companies WHERE userId = ?`, [userId]);
+    await db.runAsync(`DELETE FROM offline_companies WHERE userId = ?`, [
+      userId,
+    ]);
 
     for (const company of companies) {
       await db.runAsync(
         `INSERT OR REPLACE INTO offline_companies (id, userId, data, updatedAt)
          VALUES (?, ?, ?, ?)`,
-        [company.id, userId, JSON.stringify(company), Date.now()]
+        [company.id, userId, JSON.stringify(company), Date.now()],
       );
     }
   });
 }
 
 export async function getCachedCompanies(
-  userId: string
+  userId: string,
 ): Promise<CachedCompany[]> {
   await initAuthStorage();
 
   const rows = await db.getAllAsync<{ data: string }>(
     `SELECT data FROM offline_companies WHERE userId = ? ORDER BY updatedAt DESC`,
-    [userId]
+    [userId],
   );
 
   return rows
@@ -201,13 +188,14 @@ export async function clearCachedCompanies(userId?: string) {
 
   await runDbTask(() => {
     if (userId) {
-      return db.runAsync(`DELETE FROM offline_companies WHERE userId = ?`, [userId]);
+      return db.runAsync(`DELETE FROM offline_companies WHERE userId = ?`, [
+        userId,
+      ]);
     }
 
     return db.runAsync(`DELETE FROM offline_companies`);
   });
 }
-
 
 export async function saveSelectedCompany(userId: string, companyId: string) {
   await initAuthStorage();
@@ -216,8 +204,8 @@ export async function saveSelectedCompany(userId: string, companyId: string) {
     db.runAsync(
       `INSERT OR REPLACE INTO offline_selected_company (userId, companyId, selectedAt)
        VALUES (?, ?, ?)`,
-      [userId, companyId, Date.now()]
-    )
+      [userId, companyId, Date.now()],
+    ),
   );
 
   const meta = await getSessionMeta();
@@ -230,12 +218,14 @@ export async function saveSelectedCompany(userId: string, companyId: string) {
   }
 }
 
-export async function getSelectedCompanyId(userId: string): Promise<string | null> {
+export async function getSelectedCompanyId(
+  userId: string,
+): Promise<string | null> {
   await initAuthStorage();
 
   const row = await db.getFirstAsync<{ companyId: string }>(
     `SELECT companyId FROM offline_selected_company WHERE userId = ? LIMIT 1`,
-    [userId]
+    [userId],
   );
 
   return row?.companyId ?? null;
@@ -246,9 +236,10 @@ export async function clearSelectedCompany(userId?: string) {
 
   await runDbTask(() => {
     if (userId) {
-      return db.runAsync(`DELETE FROM offline_selected_company WHERE userId = ?`, [
-        userId,
-      ]);
+      return db.runAsync(
+        `DELETE FROM offline_selected_company WHERE userId = ?`,
+        [userId],
+      );
     }
 
     return db.runAsync(`DELETE FROM offline_selected_company`);
@@ -258,7 +249,7 @@ export async function clearSelectedCompany(userId?: string) {
 export async function saveSessionMeta(
   partial: Omit<OfflineSessionMeta, "offlineAllowedUntil"> & {
     offlineAllowedUntil?: number;
-  }
+  },
 ) {
   const payload: OfflineSessionMeta = {
     ...partial,
@@ -338,7 +329,7 @@ export async function clearOfflineAuthState() {
   await clearSessionMeta();
   await clearCachedUser();
   await clearSelectedCompany();
-await clearCachedCompanies();
+  await clearCachedCompanies();
 }
 
 export async function saveLanguagePreference(language: "ar" | "en") {

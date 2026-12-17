@@ -115,7 +115,6 @@ export default function OfflineScannerModal({
 
       // If barcode mode is on and live already found a result, no need for OCR.
       if (hasLiveLockedResult && toggles.barcode) return;
-
       const ocrResults = await processCapturedImage(uri);
 
       if (!ocrResults.length) {

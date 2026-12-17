@@ -5,7 +5,6 @@ import "./sync/projectBackgroundTask";
 import { Stack } from "expo-router";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { StyleSheet } from "react-native";
-
 import { AuthProvider } from "../api/AuthContext";
 import { ConnectivityProvider } from "./components/connectivity/ConnectivityContext";
 

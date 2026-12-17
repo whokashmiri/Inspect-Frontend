@@ -8,15 +8,15 @@ type Params = {
 };
 
 async function recognizeTextFromImage(uri: string): Promise<string> {
-
-
   return "";
 }
 
 export function useOfflineOcrScanner({ toggles }: Params) {
   const [isProcessing, setIsProcessing] = useState(false);
 
-  async function processCapturedImage(imageUri: string): Promise<ExtractedScanResult[]> {
+  async function processCapturedImage(
+    imageUri: string,
+  ): Promise<ExtractedScanResult[]> {
     setIsProcessing(true);
 
     try {

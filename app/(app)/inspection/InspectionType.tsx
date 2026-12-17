@@ -16,16 +16,13 @@ import { useAuth } from "../../../api/AuthContext";
 import { Ionicons } from "@expo/vector-icons";
 
 const ACC = "#2A324B";
-
 const BORDER = "#C7CCDB";
 
 export default function InspectionTypeScreen() {
   const { user, isOnline, selectedCompanyId } = useAuth();
   const { t } = useTranslation();
   const router = useRouter();
-
   const [downloading, setDownloading] = useState(false);
-
   const [loaded] = useFonts({
     ...fonts.poppins,
     ...fonts.inter,
@@ -115,22 +112,17 @@ const styles = StyleSheet.create({
 
   backBtn: {
     position: "absolute",
-
     left: 15,
     top: "50%",
     transform: [{ translateY: 250 }],
-
     width: 36,
     height: 36,
     borderRadius: 18,
-
     backgroundColor: "#f4f2f2",
     borderWidth: 1,
     borderColor: BORDER,
-
     alignItems: "center",
     justifyContent: "center",
-
     zIndex: 999,
     elevation: 999,
   },

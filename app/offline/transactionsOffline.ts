@@ -1,4 +1,3 @@
-
 import * as FileSystem from "expo-file-system/legacy";
 
 import {
@@ -7,64 +6,43 @@ import {
   runTransactionsDbTask,
 } from "./transactionsDatabase";
 
-let transactionsInitialized =
-  false;
+let transactionsInitialized = false;
 
-let transactionsInitializationPromise:
-  | Promise<void>
-  | null = null;
-
+let transactionsInitializationPromise: Promise<void> | null = null;
 
 export async function clearAllOfflineTransactions(): Promise<void> {
   await initTransactionsOfflineDb();
   await initInspectionSyncQueue();
 
-  await runTransactionsDbTask(
-    async () => {
-      await db.withTransactionAsync(
-        async () => {
-          await db.runAsync(
-            `DELETE FROM pending_inspection_sync;`,
-          );
+  await runTransactionsDbTask(async () => {
+    await db.withTransactionAsync(async () => {
+      await db.runAsync(`DELETE FROM pending_inspection_sync;`);
 
-          await db.runAsync(
-            `DELETE FROM offline_transactions;`,
-          );
-        },
-      );
-    },
-  );
+      await db.runAsync(`DELETE FROM offline_transactions;`);
+    });
+  });
 
-  console.log(
-    "✅ Offline transactions cleared",
-  );
+  console.log("✅ Offline transactions cleared");
 }
 
-export function initTransactionsOfflineDb():
-  Promise<void> {
+export function initTransactionsOfflineDb(): Promise<void> {
   if (transactionsInitialized) {
     return Promise.resolve();
   }
 
-  if (
-    transactionsInitializationPromise
-  ) {
+  if (transactionsInitializationPromise) {
     return transactionsInitializationPromise;
   }
 
-  transactionsInitializationPromise =
-    (async () => {
-      await configureTransactionsDb();
+  transactionsInitializationPromise = (async () => {
+    await configureTransactionsDb();
 
-      await runTransactionsDbTask(
-        async () => {
-          if (
-            transactionsInitialized
-          ) {
-            return;
-          }
+    await runTransactionsDbTask(async () => {
+      if (transactionsInitialized) {
+        return;
+      }
 
-          await db.execAsync(`
+      await db.execAsync(`
             CREATE TABLE IF NOT EXISTS offline_transactions (
               id TEXT PRIMARY KEY NOT NULL,
               data TEXT NOT NULL,
@@ -72,38 +50,26 @@ export function initTransactionsOfflineDb():
             );
           `);
 
-          transactionsInitialized =
-            true;
-        },
-      );
-    })().catch((error) => {
-      transactionsInitializationPromise =
-        null;
-
-      throw error;
+      transactionsInitialized = true;
     });
+  })().catch((error) => {
+    transactionsInitializationPromise = null;
+
+    throw error;
+  });
 
   return transactionsInitializationPromise;
 }
 
-export async function saveOfflineTransactions(
-  transactions: any[],
-) {
+export async function saveOfflineTransactions(transactions: any[]) {
   await initTransactionsOfflineDb();
 
-  await runTransactionsDbTask(
-    async () => {
-      for (
-        const item of transactions
-      ) {
-        const id =
-          String(
-            item.id ||
-              item._id,
-          );
+  await runTransactionsDbTask(async () => {
+    for (const item of transactions) {
+      const id = String(item.id || item._id);
 
-        await db.runAsync(
-          `
+      await db.runAsync(
+        `
             INSERT OR REPLACE
             INTO offline_transactions
             (
@@ -113,30 +79,20 @@ export async function saveOfflineTransactions(
             )
             VALUES (?, ?, ?);
           `,
-          [
-            id,
-            JSON.stringify(
-              item,
-            ),
-            item.updatedAt ||
-              new Date()
-                .toISOString(),
-          ],
-        );
-      }
-    },
-  );
+        [id, JSON.stringify(item), item.updatedAt || new Date().toISOString()],
+      );
+    }
+  });
 }
 export async function getOfflineTransactions() {
   await initTransactionsOfflineDb();
 
   const rows = await db.getAllAsync<any>(
-    `SELECT data FROM offline_transactions ORDER BY updatedAt DESC;`
+    `SELECT data FROM offline_transactions ORDER BY updatedAt DESC;`,
   );
 
   return rows.map((row) => JSON.parse(row.data));
 }
-
 
 function getMediaKey(item: any) {
   const uri = String(item.localUri || item.uri || item.originalUri || "");
@@ -149,7 +105,7 @@ function getMediaKey(item: any) {
       uri ||
       item.localId ||
       item.name ||
-      ""
+      "",
   );
 }
 
@@ -164,7 +120,6 @@ export function dedupeMedia(media: any[]) {
 
   return Array.from(map.values());
 }
-
 
 function logOfflineMedia(label: string, media: any[]) {
   console.log(
@@ -184,7 +139,7 @@ function logOfflineMedia(label: string, media: any[]) {
       _id: m._id,
       serverId: m.serverId,
       url: m.url,
-    }))
+    })),
   );
 }
 export async function getOfflineTransactionById(id: string) {
@@ -192,7 +147,7 @@ export async function getOfflineTransactionById(id: string) {
 
   const row = await db.getFirstAsync<any>(
     `SELECT data FROM offline_transactions WHERE id = ?;`,
-    [id]
+    [id],
   );
 
   return row?.data ? JSON.parse(row.data) : null;
@@ -206,46 +161,34 @@ export async function saveOfflineTransaction(transaction: any) {
   await db.runAsync(
     `INSERT OR REPLACE INTO offline_transactions (id, data, updatedAt)
      VALUES (?, ?, ?);`,
-    [id, JSON.stringify(transaction), new Date().toISOString()]
+    [id, JSON.stringify(transaction), new Date().toISOString()],
   );
 
   return transaction;
 }
 
+let inspectionQueueInitialized = false;
 
+let inspectionQueueInitializationPromise: Promise<void> | null = null;
 
-let inspectionQueueInitialized =
-  false;
-
-let inspectionQueueInitializationPromise:
-  | Promise<void>
-  | null = null;
-
-export function initInspectionSyncQueue():
-  Promise<void> {
+export function initInspectionSyncQueue(): Promise<void> {
   if (inspectionQueueInitialized) {
     return Promise.resolve();
   }
 
-  if (
-    inspectionQueueInitializationPromise
-  ) {
+  if (inspectionQueueInitializationPromise) {
     return inspectionQueueInitializationPromise;
   }
 
-  inspectionQueueInitializationPromise =
-    (async () => {
-      await initTransactionsOfflineDb();
+  inspectionQueueInitializationPromise = (async () => {
+    await initTransactionsOfflineDb();
 
-      await runTransactionsDbTask(
-        async () => {
-          if (
-            inspectionQueueInitialized
-          ) {
-            return;
-          }
+    await runTransactionsDbTask(async () => {
+      if (inspectionQueueInitialized) {
+        return;
+      }
 
-          await db.execAsync(`
+      await db.execAsync(`
             CREATE TABLE IF NOT EXISTS pending_inspection_sync (
               id TEXT PRIMARY KEY NOT NULL,
               transactionId TEXT NOT NULL,
@@ -256,40 +199,26 @@ export function initInspectionSyncQueue():
             );
           `);
 
-          const columns =
-            await db.getAllAsync<{
-              name: string;
-            }>(
-              `PRAGMA table_info(pending_inspection_sync);`,
-            );
+      const columns = await db.getAllAsync<{
+        name: string;
+      }>(`PRAGMA table_info(pending_inspection_sync);`);
 
-          const columnNames =
-            columns.map(
-              (column) =>
-                column.name,
-            );
+      const columnNames = columns.map((column) => column.name);
 
-          if (
-            !columnNames.includes(
-              "projectId",
-            )
-          ) {
-            await db.execAsync(`
+      if (!columnNames.includes("projectId")) {
+        await db.execAsync(`
               ALTER TABLE pending_inspection_sync
               ADD COLUMN projectId TEXT;
             `);
-          }
+      }
 
-          inspectionQueueInitialized =
-            true;
-        },
-      );
-    })().catch((error) => {
-      inspectionQueueInitializationPromise =
-        null;
-
-      throw error;
+      inspectionQueueInitialized = true;
     });
+  })().catch((error) => {
+    inspectionQueueInitializationPromise = null;
+
+    throw error;
+  });
 
   return inspectionQueueInitializationPromise;
 }
@@ -307,45 +236,29 @@ export async function savePendingInspectionSync({
 }) {
   await initInspectionSyncQueue();
 
-  return runTransactionsDbTask(
-    async () => {
-      const existing =
-        await db.getFirstAsync<any>(
-          `
+  return runTransactionsDbTask(async () => {
+    const existing = await db.getFirstAsync<any>(
+      `
             SELECT *
             FROM pending_inspection_sync
             WHERE transactionId = ?
               AND status = ?
             LIMIT 1;
           `,
-          [
-            transactionId,
-            "pending",
-          ],
-        );
+      [transactionId, "pending"],
+    );
 
-      const cleanMedia =
-        dedupeMedia(media);
+    const cleanMedia = dedupeMedia(media);
 
-      if (existing) {
-        const oldData =
-          JSON.parse(
-            existing.data || "{}",
-          );
+    if (existing) {
+      const oldData = JSON.parse(existing.data || "{}");
 
-        const oldMedia =
-          JSON.parse(
-            existing.media || "[]",
-          );
+      const oldMedia = JSON.parse(existing.media || "[]");
 
-        const mergedMedia =
-          dedupeMedia([
-            ...oldMedia,
-            ...cleanMedia,
-          ]);
+      const mergedMedia = dedupeMedia([...oldMedia, ...cleanMedia]);
 
-        await db.runAsync(
-          `
+      await db.runAsync(
+        `
             UPDATE pending_inspection_sync
             SET
               data = ?,
@@ -353,28 +266,24 @@ export async function savePendingInspectionSync({
               createdAt = ?
             WHERE id = ?;
           `,
-          [
-            JSON.stringify({
-              ...oldData,
-              ...data,
-            }),
-            JSON.stringify(
-              mergedMedia,
-            ),
-            new Date()
-              .toISOString(),
-            existing.id,
-          ],
-        );
+        [
+          JSON.stringify({
+            ...oldData,
+            ...data,
+          }),
+          JSON.stringify(mergedMedia),
+          new Date().toISOString(),
+          existing.id,
+        ],
+      );
 
-        return existing.id;
-      }
+      return existing.id;
+    }
 
-      const id =
-        `inspection_${transactionId}_${Date.now()}`;
+    const id = `inspection_${transactionId}_${Date.now()}`;
 
-      await db.runAsync(
-        `
+    await db.runAsync(
+      `
           INSERT INTO pending_inspection_sync
           (
             id,
@@ -387,66 +296,49 @@ export async function savePendingInspectionSync({
           )
           VALUES (?, ?, ?, ?, ?, ?, ?);
         `,
-        [
-          id,
-          transactionId,
-          projectId ?? null,
-          JSON.stringify(data),
-          JSON.stringify(
-            cleanMedia,
-          ),
-          new Date()
-            .toISOString(),
-          "pending",
-        ],
-      );
+      [
+        id,
+        transactionId,
+        projectId ?? null,
+        JSON.stringify(data),
+        JSON.stringify(cleanMedia),
+        new Date().toISOString(),
+        "pending",
+      ],
+    );
 
-      return id;
-    },
-  );
+    return id;
+  });
 }
 
 export async function clearAllTransactionMedia(): Promise<void> {
   try {
-    const baseDir =
-      `${FileSystem.documentDirectory}transactions-media/`;
+    const baseDir = `${FileSystem.documentDirectory}transactions-media/`;
 
-    const info =
-      await FileSystem.getInfoAsync(
-        baseDir,
-      );
+    const info = await FileSystem.getInfoAsync(baseDir);
 
     if (info.exists) {
-      await FileSystem.deleteAsync(
-        baseDir,
-        {
-          idempotent: true,
-        },
-      );
+      await FileSystem.deleteAsync(baseDir, {
+        idempotent: true,
+      });
     }
 
-    console.log(
-      "✅ Transaction media cleared",
-    );
+    console.log("✅ Transaction media cleared");
   } catch (error) {
-    console.warn(
-      "[Transactions] Failed to clear media",
-      error,
-    );
+    console.warn("[Transactions] Failed to clear media", error);
   }
 }
 
 export async function saveLocalInspectionMedia(
   transactionId: string,
-  media: any[]
+  media: any[],
 ) {
-
   console.log("[LOCAL_MEDIA_SAVE] start", {
-  transactionId,
-  inputCount: media.length,
-});
+    transactionId,
+    inputCount: media.length,
+  });
 
-logOfflineMedia("saveLocalInspectionMedia input", media);
+  logOfflineMedia("saveLocalInspectionMedia input", media);
   const baseDir = `${FileSystem.documentDirectory}transactions-media/${transactionId}/`;
 
   const dirInfo = await FileSystem.getInfoAsync(baseDir);
@@ -454,24 +346,20 @@ logOfflineMedia("saveLocalInspectionMedia input", media);
     await FileSystem.makeDirectoryAsync(baseDir, { intermediates: true });
   }
 
-  
   const saved = [];
 
   for (const item of media) {
     const uri = item.uri || item.localUri;
-
-  
 
     if (!uri) {
       saved.push(item);
       continue;
     }
 
-     
     if (uri.startsWith(FileSystem.documentDirectory || "")) {
       saved.push({
         ...item,
-       
+
         originalUri: item.originalUri || uri,
         uri,
         localUri: item.localUri || uri,
@@ -485,9 +373,11 @@ logOfflineMedia("saveLocalInspectionMedia input", media);
       item.mimeType?.startsWith?.("video") ||
       item.type?.startsWith?.("video");
 
-      const localId = item.localId || `local_${transactionId}_${Date.now()}_${Math.random()
-  .toString(36)
-  .slice(2)}`;
+    const localId =
+      item.localId ||
+      `local_${transactionId}_${Date.now()}_${Math.random()
+        .toString(36)
+        .slice(2)}`;
 
     const ext = isVideo ? "mp4" : "jpg";
     const fileName = `${localId}.${ext}`;
@@ -495,12 +385,12 @@ logOfflineMedia("saveLocalInspectionMedia input", media);
     const localUri = `${baseDir}${fileName}`;
 
     console.log("[LOCAL_MEDIA_SAVE] copying file", {
-  transactionId,
-  from: uri,
-  to: localUri,
-  localId,
-  isVideo,
-});
+      transactionId,
+      from: uri,
+      to: localUri,
+      localId,
+      isVideo,
+    });
 
     await FileSystem.copyAsync({
       from: uri,
@@ -519,16 +409,15 @@ logOfflineMedia("saveLocalInspectionMedia input", media);
 
   const result = dedupeMedia(saved);
 
-console.log("[LOCAL_MEDIA_SAVE] done", {
-  transactionId,
-  savedCount: saved.length,
-  dedupedCount: result.length,
-});
+  console.log("[LOCAL_MEDIA_SAVE] done", {
+    transactionId,
+    savedCount: saved.length,
+    dedupedCount: result.length,
+  });
 
-logOfflineMedia("saveLocalInspectionMedia result", result);
+  logOfflineMedia("saveLocalInspectionMedia result", result);
 
-return result;
-
+  return result;
 }
 
 export async function downloadTransactionMedia(transactions: any[]) {
@@ -542,14 +431,16 @@ export async function downloadTransactionMedia(transactions: any[]) {
   const updatedTransactions = [];
 
   for (const transaction of transactions) {
-   const media = dedupeMedia(transaction.media || []);
+    const media = dedupeMedia(transaction.media || []);
     const transactionId = String(transaction.id || transaction._id);
 
     const transactionDir = `${baseDir}${transactionId}/`;
     const dirInfo = await FileSystem.getInfoAsync(transactionDir);
 
     if (!dirInfo.exists) {
-      await FileSystem.makeDirectoryAsync(transactionDir, { intermediates: true });
+      await FileSystem.makeDirectoryAsync(transactionDir, {
+        intermediates: true,
+      });
     }
 
     const downloadedMedia = [];
@@ -562,10 +453,9 @@ export async function downloadTransactionMedia(transactions: any[]) {
           continue;
         }
 
-        const ext =
-          item.mimeType?.includes("video")
-            ? "mp4"
-            : item.mimeType?.includes("png")
+        const ext = item.mimeType?.includes("video")
+          ? "mp4"
+          : item.mimeType?.includes("png")
             ? "png"
             : "jpg";
 
@@ -590,8 +480,8 @@ export async function downloadTransactionMedia(transactions: any[]) {
 
     updatedTransactions.push({
       ...transaction,
-       media: dedupeMedia(downloadedMedia),
-  imagesCount: dedupeMedia(downloadedMedia).length,
+      media: dedupeMedia(downloadedMedia),
+      imagesCount: dedupeMedia(downloadedMedia).length,
       isOfflineDownloaded: true,
     });
   }
@@ -601,13 +491,12 @@ export async function downloadTransactionMedia(transactions: any[]) {
   return updatedTransactions;
 }
 
-
 export async function getPendingInspectionSyncItems() {
   await initInspectionSyncQueue();
 
   return db.getAllAsync<any>(
     `SELECT * FROM pending_inspection_sync WHERE status = ? ORDER BY createdAt ASC;`,
-    ["pending"]
+    ["pending"],
   );
 }
 
@@ -616,7 +505,7 @@ export async function getPendingInspectionSyncCount() {
 
   const row = await db.getFirstAsync<any>(
     `SELECT COUNT(*) as count FROM pending_inspection_sync WHERE status = ?;`,
-    ["pending"]
+    ["pending"],
   );
 
   return Number(row?.count || 0);
@@ -627,6 +516,6 @@ export async function markInspectionSyncDone(id: string) {
 
   await db.runAsync(
     `UPDATE pending_inspection_sync SET status = ? WHERE id = ?;`,
-    ["done", id]
+    ["done", id],
   );
 }

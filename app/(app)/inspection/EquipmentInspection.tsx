@@ -6,7 +6,7 @@ import { useFonts } from "expo-font";
 import fonts from "../../fonts/fonts";
 
 export default function EquipmentInspectionScreen() {
-  const { t } = useTranslation(); 
+  const { t } = useTranslation();
   const router = useRouter();
   const [loaded] = useFonts({
     ...fonts.poppins,
@@ -18,7 +18,9 @@ export default function EquipmentInspectionScreen() {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Equipment Inspection</Text>
-      <Text style={styles.subtitle}>This is a placeholder screen for equipment inspections.</Text>
+      <Text style={styles.subtitle}>
+        This is a placeholder screen for equipment inspections.
+      </Text>
       <Pressable
         style={styles.backButton}
         onPress={() => router.back()}

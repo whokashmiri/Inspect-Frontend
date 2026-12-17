@@ -113,25 +113,16 @@ function AppHeaderComponent({
 }: AppHeaderProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-
-  const { manualOffline, hasInternet, isSyncing, setManualOffline } =
-    useConnectivity();
-
-  const [changingConnectivityMode, setChangingConnectivityMode] =
-    useState(false);
+  const { manualOffline, hasInternet, isSyncing, setManualOffline } = useConnectivity();
+  const [changingConnectivityMode, setChangingConnectivityMode] = useState(false);
   const [isRTL, setIsRTL] = useState(i18n.language === "ar");
-
   const [menuVisible, setMenuVisible] = useState(false);
-
   const openMenu = useCallback(() => setMenuVisible(true), []);
   const closeMenu = useCallback(() => setMenuVisible(false), []);
-
   const [profileVisible, setProfileVisible] = useState(false);
   const router = useRouter();
   const [loggingOut, setLoggingOut] = useState(false);
-
   const [editingProfile, setEditingProfile] = useState(false);
-
   const [profileName, setProfileName] = useState(user?.name || "");
   const [citySearch, setCitySearch] = useState("");
   const [selectedCities, setSelectedCities] = useState<string[]>(
@@ -365,7 +356,6 @@ function AppHeaderComponent({
 
           <View>
             <Text style={styles.companyName}>{title}</Text>
-          
           </View>
 
           <Text style={styles.version}>

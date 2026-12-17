@@ -30,13 +30,10 @@ export default function SignupScreen() {
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
   const [setupToken, setSetupToken] = useState("");
-
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
-
   const [loading, setLoading] = useState(false);
   const [globalError, setGlobalError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -62,10 +59,8 @@ export default function SignupScreen() {
 
   async function handleSendOtp() {
     clearMessages();
-
     const cleanPhone = phone.trim();
     const e: typeof errors = {};
-
     if (!cleanPhone) e.phone = "Phone number is required.";
 
     setErrors(e);
@@ -88,7 +83,6 @@ export default function SignupScreen() {
 
  async function handleVerifyOtp() {
   clearMessages();
-
   const e: typeof errors = {};
 
   if (!otp.trim()) e.otp = "OTP is required.";
@@ -495,7 +489,12 @@ const styles = StyleSheet.create({
   eyeIcon: { fontSize: 18, color: MUTED },
 
   inputError: { borderColor: "#FF453A" },
-  errorText: { fontSize: 12, color: "#FF453A", marginTop: 5, marginLeft: 2 },
+  errorText: { 
+    fontSize: 12, 
+    color: "#FF453A", 
+    marginTop: 5, 
+    marginLeft: 2 
+  },
 
   errorBanner: {
     backgroundColor: "rgba(255, 69, 58, 0.08)",

@@ -32,7 +32,7 @@ export async function registerProjectBackgroundSync() {
     }
 
     const isRegistered = await TaskManager.isTaskRegisteredAsync(
-      PROJECT_BACKGROUND_SYNC_TASK
+      PROJECT_BACKGROUND_SYNC_TASK,
     );
 
     if (isRegistered) {
@@ -55,7 +55,7 @@ export async function registerProjectBackgroundSync() {
 export async function unregisterProjectBackgroundSync() {
   try {
     const isRegistered = await TaskManager.isTaskRegisteredAsync(
-      PROJECT_BACKGROUND_SYNC_TASK
+      PROJECT_BACKGROUND_SYNC_TASK,
     );
 
     if (!isRegistered) return;

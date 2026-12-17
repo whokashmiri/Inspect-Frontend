@@ -4,7 +4,6 @@
 // expo-application, so no local version bump is needed here.
 
 import { execSync } from "child_process";
-
 execSync("eas build -p android --profile preview", {
   stdio: "inherit",
 });

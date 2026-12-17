@@ -1,6 +1,5 @@
 // app/delete-account.tsx
 
-
 import React, { useState } from "react";
 import {
   View,
@@ -58,10 +57,18 @@ export default function DeleteAccountScreen() {
 
   const onSubmit = () => {
     if (!canSubmit) return;
-    Alert.alert(t("deleteAccount.confirmTitle"), t("deleteAccount.confirmMessage"), [
-      { text: t("deleteAccount.cancel"), style: "cancel" },
-      { text: t("deleteAccount.submit"), style: "destructive", onPress: doDelete },
-    ]);
+    Alert.alert(
+      t("deleteAccount.confirmTitle"),
+      t("deleteAccount.confirmMessage"),
+      [
+        { text: t("deleteAccount.cancel"), style: "cancel" },
+        {
+          text: t("deleteAccount.submit"),
+          style: "destructive",
+          onPress: doDelete,
+        },
+      ],
+    );
   };
 
   const bullets = (keys: string[]) =>
@@ -83,21 +90,32 @@ export default function DeleteAccountScreen() {
         <Text style={styles.headerTitle}>{t("deleteAccount.title")}</Text>
       </View>
 
-      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-        <Text style={[styles.paragraph, { textAlign: align }]}>{t("deleteAccount.intro")}</Text>
+      <ScrollView
+        contentContainerStyle={styles.scroll}
+        keyboardShouldPersistTaps="handled"
+      >
+        <Text style={[styles.paragraph, { textAlign: align }]}>
+          {t("deleteAccount.intro")}
+        </Text>
 
         <View style={styles.box}>
           <Text style={[styles.heading, { textAlign: align }]}>
             {t("deleteAccount.deletedTitle")}
           </Text>
-          {bullets(["deleteAccount.d1", "deleteAccount.d2", "deleteAccount.d3"])}
+          {bullets([
+            "deleteAccount.d1",
+            "deleteAccount.d2",
+            "deleteAccount.d3",
+          ])}
           <Text style={[styles.heading, styles.mt, { textAlign: align }]}>
             {t("deleteAccount.keptTitle")}
           </Text>
           {bullets(["deleteAccount.k1", "deleteAccount.k2"])}
         </View>
 
-        <Text style={[styles.label, { textAlign: align }]}>{t("deleteAccount.phone")}</Text>
+        <Text style={[styles.label, { textAlign: align }]}>
+          {t("deleteAccount.phone")}
+        </Text>
         <TextInput
           style={[styles.input, { textAlign: align }]}
           value={phone}
@@ -108,7 +126,9 @@ export default function DeleteAccountScreen() {
           autoCapitalize="none"
         />
 
-        <Text style={[styles.label, { textAlign: align }]}>{t("deleteAccount.password")}</Text>
+        <Text style={[styles.label, { textAlign: align }]}>
+          {t("deleteAccount.password")}
+        </Text>
         <TextInput
           style={[styles.input, { textAlign: align }]}
           value={password}
@@ -143,7 +163,10 @@ export default function DeleteAccountScreen() {
           )}
         </TouchableOpacity>
 
-        <TouchableOpacity onPress={() => router.push("/privacy-policy")} style={styles.linkWrap}>
+        <TouchableOpacity
+          onPress={() => router.push("/privacy-policy")}
+          style={styles.linkWrap}
+        >
           <Text style={styles.link}>{t("auth.privacyPolicy")}</Text>
         </TouchableOpacity>
       </ScrollView>
@@ -185,7 +208,13 @@ const styles = StyleSheet.create({
   heading: { fontSize: 14, fontWeight: "700", color: TEXT, marginBottom: 4 },
   mt: { marginTop: 10 },
   paragraph: { fontSize: 14, lineHeight: 21, color: TEXT, marginBottom: 4 },
-  label: { fontSize: 14, fontWeight: "600", color: TEXT, marginTop: 14, marginBottom: 6 },
+  label: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: TEXT,
+    marginTop: 14,
+    marginBottom: 6,
+  },
   input: {
     borderWidth: 1,
     borderColor: BORDER,
@@ -195,7 +224,12 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: TEXT,
   },
-  checkRow: { flexDirection: "row", alignItems: "flex-start", gap: 10, marginTop: 18 },
+  checkRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 10,
+    marginTop: 18,
+  },
   checkbox: {
     width: 22,
     height: 22,

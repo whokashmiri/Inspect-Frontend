@@ -1,9 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-
-import type {
-  AssetImageItem,
-} from "../../api/api";
+import type { AssetImageItem } from "../../api/api";
 
 export type RecentAssetImages = {
   main?: AssetImageItem | null;
@@ -16,32 +13,18 @@ export type RecentAssetImages = {
 };
 
 export type RecentAssetEntry = {
-  /*
-   * We intentionally use recentKey as id too.
-   *
-   * Recent represents the taxonomy selection,
-   * not a specific DB asset.
-   */
   id: string;
   recentKey: string;
-
   projectId: string;
-
   categoryId: string;
   category: string;
-
   typeId: string;
   type: string;
-
   nameId: string;
   name: string;
-
   assetType: "other";
-
   images: RecentAssetImages | null;
-
   usedAt: number;
-
   status: "pending" | "saved";
 };
 
@@ -53,12 +36,9 @@ const RECENT_LIMIT = 50;
  * If the user kills/restarts the app without
  * saving the asset, these disappear automatically.
  */
-const pendingRecentByProject =
-  new Map<string, RecentAssetEntry[]>();
+const pendingRecentByProject = new Map<string, RecentAssetEntry[]>();
 
-function storageKey(
-  projectId: string,
-) {
+function storageKey(projectId: string) {
   return `asset-gallery-recent:${projectId}`;
 }
 
@@ -73,47 +53,26 @@ export function createRecentKey({
   typeId: string;
   nameId: string;
 }) {
-  return [
-    projectId,
-    categoryId,
-    typeId,
-    nameId,
-  ].join(":");
+  return [projectId, categoryId, typeId, nameId].join(":");
 }
 
-function getMediaUri(
-  item?: AssetImageItem | null,
-) {
-  return String(
-    item?.url ||
-      item?.uri ||
-      "",
-  ).trim();
+function getMediaUri(item?: AssetImageItem | null) {
+  return String(item?.url || item?.uri || "").trim();
 }
 
-function hasMainImage(
-  images?: RecentAssetImages | null,
-) {
-  return !!getMediaUri(
-    images?.main,
-  );
+function hasMainImage(images?: RecentAssetImages | null) {
+  return !!getMediaUri(images?.main);
 }
 
-async function readSavedRecent(
-  projectId: string,
-): Promise<RecentAssetEntry[]> {
+async function readSavedRecent(projectId: string): Promise<RecentAssetEntry[]> {
   try {
-    const raw =
-      await AsyncStorage.getItem(
-        storageKey(projectId),
-      );
+    const raw = await AsyncStorage.getItem(storageKey(projectId));
 
     if (!raw) {
       return [];
     }
 
-    const parsed =
-      JSON.parse(raw);
+    const parsed = JSON.parse(raw);
 
     if (!Array.isArray(parsed)) {
       return [];
@@ -131,16 +90,9 @@ async function readSavedRecent(
           item.status === "saved" &&
           hasMainImage(item.images),
       )
-      .sort(
-        (a, b) =>
-          Number(b.usedAt || 0) -
-          Number(a.usedAt || 0),
-      );
+      .sort((a, b) => Number(b.usedAt || 0) - Number(a.usedAt || 0));
   } catch (error) {
-    console.warn(
-      "[RecentAssets] Could not read recent assets",
-      error,
-    );
+    console.warn("[RecentAssets] Could not read recent assets", error);
 
     return [];
   }
@@ -150,27 +102,12 @@ async function writeSavedRecent(
   projectId: string,
   entries: RecentAssetEntry[],
 ) {
-  const cleaned =
-    entries
-      .filter(
-        (item) =>
-          item.status === "saved" &&
-          hasMainImage(item.images),
-      )
-      .sort(
-        (a, b) =>
-          Number(b.usedAt || 0) -
-          Number(a.usedAt || 0),
-      )
-      .slice(
-        0,
-        RECENT_LIMIT,
-      );
+  const cleaned = entries
+    .filter((item) => item.status === "saved" && hasMainImage(item.images))
+    .sort((a, b) => Number(b.usedAt || 0) - Number(a.usedAt || 0))
+    .slice(0, RECENT_LIMIT);
 
-  await AsyncStorage.setItem(
-    storageKey(projectId),
-    JSON.stringify(cleaned),
-  );
+  await AsyncStorage.setItem(storageKey(projectId), JSON.stringify(cleaned));
 }
 
 export async function getRecentAssets(
@@ -199,13 +136,12 @@ export function createPendingRecentAsset({
   nameId: string;
   name: string;
 }): RecentAssetEntry {
-  const recentKey =
-    createRecentKey({
-      projectId,
-      categoryId,
-      typeId,
-      nameId,
-    });
+  const recentKey = createRecentKey({
+    projectId,
+    categoryId,
+    typeId,
+    nameId,
+  });
 
   const entry: RecentAssetEntry = {
     id: recentKey,
@@ -231,22 +167,12 @@ export function createPendingRecentAsset({
     status: "pending",
   };
 
-  const existing =
-    pendingRecentByProject.get(
-      projectId,
-    ) ?? [];
+  const existing = pendingRecentByProject.get(projectId) ?? [];
 
-  pendingRecentByProject.set(
-    projectId,
-    [
-      entry,
-      ...existing.filter(
-        (item) =>
-          item.recentKey !==
-          recentKey,
-      ),
-    ],
-  );
+  pendingRecentByProject.set(projectId, [
+    entry,
+    ...existing.filter((item) => item.recentKey !== recentKey),
+  ]);
 
   return entry;
 }
@@ -269,17 +195,9 @@ export async function completePendingRecentAsset({
   recentKey: string;
   images?: RecentAssetImages | null;
 }) {
-  const pending =
-    pendingRecentByProject.get(
-      projectId,
-    ) ?? [];
+  const pending = pendingRecentByProject.get(projectId) ?? [];
 
-  const entry =
-    pending.find(
-      (item) =>
-        item.recentKey ===
-        recentKey,
-    );
+  const entry = pending.find((item) => item.recentKey === recentKey);
 
   /*
    * Nothing to complete.
@@ -294,10 +212,7 @@ export async function completePendingRecentAsset({
    * no MAIN image = do not persist Recent.
    */
   if (!hasMainImage(images)) {
-    discardPendingRecentAsset(
-      projectId,
-      recentKey,
-    );
+    discardPendingRecentAsset(projectId, recentKey);
 
     return null;
   }
@@ -319,34 +234,20 @@ export async function completePendingRecentAsset({
     status: "saved",
   };
 
-  const saved =
-    await readSavedRecent(
-      projectId,
-    );
+  const saved = await readSavedRecent(projectId);
 
   const next = [
     completed,
 
-    ...saved.filter(
-      (item) =>
-        item.recentKey !==
-        recentKey,
-    ),
+    ...saved.filter((item) => item.recentKey !== recentKey),
   ];
 
-  await writeSavedRecent(
-    projectId,
-    next,
-  );
+  await writeSavedRecent(projectId, next);
 
-  discardPendingRecentAsset(
-    projectId,
-    recentKey,
-  );
+  discardPendingRecentAsset(projectId, recentKey);
 
   return completed;
 }
-
 
 export async function finalizeRecentAsset({
   projectId,
@@ -357,21 +258,14 @@ export async function finalizeRecentAsset({
   recentKey: string;
   images?: RecentAssetImages | null;
 }): Promise<RecentAssetEntry | null> {
-  const pending =
-    pendingRecentByProject.get(projectId) ?? [];
+  const pending = pendingRecentByProject.get(projectId) ?? [];
 
   const pendingEntry =
-    pending.find(
-      (item) => item.recentKey === recentKey,
-    ) ?? null;
+    pending.find((item) => item.recentKey === recentKey) ?? null;
 
-  const saved =
-    await readSavedRecent(projectId);
+  const saved = await readSavedRecent(projectId);
 
-  const savedEntry =
-    saved.find(
-      (item) => item.recentKey === recentKey,
-    ) ?? null;
+  const savedEntry = saved.find((item) => item.recentKey === recentKey) ?? null;
 
   /*
    * IMPORTANT:
@@ -391,15 +285,10 @@ export async function finalizeRecentAsset({
     await writeSavedRecent(projectId, [
       updated,
 
-      ...saved.filter(
-        (item) => item.recentKey !== recentKey,
-      ),
+      ...saved.filter((item) => item.recentKey !== recentKey),
     ]);
 
-    discardPendingRecentAsset(
-      projectId,
-      recentKey,
-    );
+    discardPendingRecentAsset(projectId, recentKey);
 
     return updated;
   }
@@ -420,10 +309,7 @@ export async function finalizeRecentAsset({
    * If not, do not create Recent.
    */
   if (!hasMainImage(images)) {
-    discardPendingRecentAsset(
-      projectId,
-      recentKey,
-    );
+    discardPendingRecentAsset(projectId, recentKey);
 
     return null;
   }
@@ -445,15 +331,10 @@ export async function finalizeRecentAsset({
   await writeSavedRecent(projectId, [
     completed,
 
-    ...saved.filter(
-      (item) => item.recentKey !== recentKey,
-    ),
+    ...saved.filter((item) => item.recentKey !== recentKey),
   ]);
 
-  discardPendingRecentAsset(
-    projectId,
-    recentKey,
-  );
+  discardPendingRecentAsset(projectId, recentKey);
 
   return completed;
 }
@@ -461,18 +342,11 @@ export function discardPendingRecentAsset(
   projectId: string,
   recentKey: string,
 ) {
-  const current =
-    pendingRecentByProject.get(
-      projectId,
-    ) ?? [];
+  const current = pendingRecentByProject.get(projectId) ?? [];
 
   pendingRecentByProject.set(
     projectId,
-    current.filter(
-      (item) =>
-        item.recentKey !==
-        recentKey,
-    ),
+    current.filter((item) => item.recentKey !== recentKey),
   );
 }
 
@@ -482,36 +356,20 @@ export async function deleteRecentAsset(
 ): Promise<void> {
   const saved = await readSavedRecent(projectId);
 
-  const next = saved.filter(
-    (item) => item.recentKey !== recentKey,
-  );
+  const next = saved.filter((item) => item.recentKey !== recentKey);
 
-  await writeSavedRecent(
-    projectId,
-    next,
-  );
+  await writeSavedRecent(projectId, next);
 
-  discardPendingRecentAsset(
-    projectId,
-    recentKey,
-  );
+  discardPendingRecentAsset(projectId, recentKey);
 }
 
 export async function touchSavedRecentAsset(
   projectId: string,
   recentKey: string,
 ) {
-  const saved =
-    await readSavedRecent(
-      projectId,
-    );
+  const saved = await readSavedRecent(projectId);
 
-  const existing =
-    saved.find(
-      (item) =>
-        item.recentKey ===
-        recentKey,
-    );
+  const existing = saved.find((item) => item.recentKey === recentKey);
 
   if (!existing) {
     return;
@@ -522,60 +380,37 @@ export async function touchSavedRecentAsset(
     usedAt: Date.now(),
   };
 
-  await writeSavedRecent(
-    projectId,
-    [
-      updated,
+  await writeSavedRecent(projectId, [
+    updated,
 
-      ...saved.filter(
-        (item) =>
-          item.recentKey !==
-          recentKey,
-      ),
-    ],
-  );
+    ...saved.filter((item) => item.recentKey !== recentKey),
+  ]);
 }
-
 
 export async function clearProjectRecentAssets(
   projectId: string,
 ): Promise<void> {
-  await AsyncStorage.removeItem(
-    storageKey(projectId),
-  );
+  await AsyncStorage.removeItem(storageKey(projectId));
 
-  pendingRecentByProject.delete(
-    projectId,
-  );
+  pendingRecentByProject.delete(projectId);
 }
 
 export async function clearAllRecentAssets(): Promise<void> {
   try {
-    const keys =
-      await AsyncStorage.getAllKeys();
+    const keys = await AsyncStorage.getAllKeys();
 
-    const recentKeys =
-      keys.filter((key) =>
-        key.startsWith(
-          "asset-gallery-recent:",
-        ),
-      );
+    const recentKeys = keys.filter((key) =>
+      key.startsWith("asset-gallery-recent:"),
+    );
 
     if (recentKeys.length > 0) {
-      await AsyncStorage.removeMany(
-        recentKeys,
-      );
+      await AsyncStorage.removeMany(recentKeys);
     }
 
     pendingRecentByProject.clear();
 
-    console.log(
-      "✅ Asset recent storage cleared",
-    );
+    console.log("✅ Asset recent storage cleared");
   } catch (error) {
-    console.warn(
-      "[RecentAssets] Failed to clear recent storage",
-      error,
-    );
+    console.warn("[RecentAssets] Failed to clear recent storage", error);
   }
 }

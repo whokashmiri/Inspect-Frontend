@@ -124,7 +124,6 @@ export default function FolderAndAssetScreen({ route }: Props) {
   const { t } = useTranslation();
 
   const { user } = useAuth();
-
   const [rawDataKeys, setRawDataKeys] = useState<string[]>([]);
   const [selectedRawDataFilters, setSelectedRawDataFilters] = useState<
     { key: string; value: string }[]
@@ -135,13 +134,10 @@ export default function FolderAndAssetScreen({ route }: Props) {
   const [createAssetInitialData, setCreateAssetInitialData] = useState<
     Partial<AssetDraft> | undefined
   >(undefined);
-
   const [createAssetRecentKey, setCreateAssetRecentKey] = useState<
     string | null
   >(null);
-
   const [assetGalleryVisible, setAssetGalleryVisible] = useState(false);
-
   const [assetGalleryMode, setAssetGalleryMode] = useState<"create" | "edit">(
     "create",
   );
@@ -152,13 +148,10 @@ export default function FolderAndAssetScreen({ route }: Props) {
 
   const folderModalWidth = Math.min(width * 0.92, isTablet ? 460 : 400);
   const folderModalMaxHeight = height * 0.45;
-
   const [assetMenuVisible, setAssetMenuVisible] = useState(false);
   const [selectedAssetForMenu, setSelectedAssetForMenu] =
     useState<AssetItem | null>(null);
-
   const [deletingAssetId, setDeletingAssetId] = useState<string | null>(null);
-
   const [showFullProjectName, setShowFullProjectName] = useState(false);
   const [advancedSearchResults, setAdvancedSearchResults] = useState<
     AssetItem[]
@@ -167,17 +160,13 @@ export default function FolderAndAssetScreen({ route }: Props) {
   const [advancedSearchPage, setAdvancedSearchPage] = useState(1);
   const [advancedSearchHasMore, setAdvancedSearchHasMore] = useState(true);
   const [rawKeyModalVisible, setRawKeyModalVisible] = useState(false);
-
   const [activeRawDataKey, setActiveRawDataKey] = useState<string | null>(null);
   const [rawDataKeyValues, setRawDataKeyValues] = useState<string[]>([]);
-
   const [unsyncedAssetIds, setUnsyncedAssetIds] = useState<string[]>([]);
   const [uploadingAssetIds, setUploadingAssetIds] = useState<string[]>([]);
-
   const [mediaViewerVisible, setMediaViewerVisible] = useState(false);
   const [viewerMedia, setViewerMedia] = useState<any[]>([]);
   const [activeMediaIndex, setActiveMediaIndex] = useState(0);
-
   const [projectAssetLocations, setProjectAssetLocations] = useState<
     {
       value: string;
@@ -185,9 +174,7 @@ export default function FolderAndAssetScreen({ route }: Props) {
     }[]
   >([]);
   const [projectConditions, setProjectConditions] = useState<string[]>([]);
-
   const [workModeSnackbarVisible, setWorkModeSnackbarVisible] = useState(false);
-
   const workModeResolverRef = useRef<((proceed: boolean) => void) | null>(null);
 
   const closeMediaViewer = () => {

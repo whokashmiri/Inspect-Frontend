@@ -177,13 +177,9 @@ export default function AssetInspection() {
   const [electricityUnits, setElectricityUnits] = useState("");
   const [waterMetersCount, setWaterMetersCount] = useState("");
   const [electricityMetersCount, setElectricityMetersCount] = useState("");
-
   const [media, setMedia] = useState<any[]>([]);
-
   const flatListRef = useRef<FlatList>(null);
-
   const notesInputRef = useRef<TextInput>(null);
-
   const showSnackbar = (message: string) => {
     setSnackbar(message);
     setTimeout(() => setSnackbar(""), 2800);

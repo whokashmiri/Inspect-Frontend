@@ -67,7 +67,7 @@
     "incomplete": "غير مكتمل",
     "notes":"ملاحظات",
     "assets":"الأصول"
-},
+    },
     "filters": {
       "recent": "الأحدث",
       "new": "جديد"
@@ -173,8 +173,6 @@
     "other": "أخرى",
     "noResultsFound": "لم يتم العثور على نتائج",
     "refresh": "تحديث"
-
-
   },
 
    "profile": {
@@ -193,12 +191,13 @@
     "inspectorFiles": "ملفات المفتش",
     "noFilesForLocation": "لا توجد ملفات لهذا الموقع"
   },
-  "location": {
-    "location": "Location",
-    "locations": "Locations",
-    "noLocationsFound": "No locations found",
-    "noAddress": "No address",
-    "noPhoneNumbers": "No phone numbers"
+
+    "location": {
+    "location": "الموقع",
+    "locations": "المواقع",
+    "noLocationsFound": "لم يتم العثور على مواقع",
+    "noAddress": "لا يوجد عنوان",
+    "noPhoneNumbers": "لا توجد أرقام هاتف"
   },
 
    "workMode": {

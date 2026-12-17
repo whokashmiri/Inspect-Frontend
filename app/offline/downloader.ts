@@ -7,20 +7,14 @@ import {
   projectContentApi,
 } from "../../api/api";
 
-import {
-  initStorage,
-  replaceOfflineProjectSnapshot,
-} from "./storage";
+import { initStorage, replaceOfflineProjectSnapshot } from "./storage";
 
-import {
-  assetCategoryApi,
-} from "../../api/assetCategory.api";
+import { assetCategoryApi } from "../../api/assetCategory.api";
 
 import {
   saveAssetTaxonomyOffline,
   initAssetGalleryStorage,
 } from "./assetGalleryStorage";
-
 
 // -----------------------------------------------------------------------------
 // Types
@@ -39,102 +33,65 @@ type ProjectTreeAccumulator = {
   visitedAssetIds: Set<string>;
 };
 
-
 // -----------------------------------------------------------------------------
 // Helpers
 // -----------------------------------------------------------------------------
 
-function normalizeFolder(
-  folder: any,
-): FolderItem {
+function normalizeFolder(folder: any): FolderItem {
   return {
     ...folder,
 
-    parentId:
-      folder?.parentId ??
-      folder?.parent ??
-      null,
+    parentId: folder?.parentId ?? folder?.parent ?? null,
   };
 }
 
-
-function normalizeText(
-  value: any,
-): string | null {
-  const text =
-    String(value || "").trim();
+function normalizeText(value: any): string | null {
+  const text = String(value || "").trim();
 
   return text || null;
 }
 
-
-function normalizeSubAssetType(
-  value: any,
-): string | null {
-  const text =
-    String(value || "")
-      .trim()
-      .toLowerCase();
+function normalizeSubAssetType(value: any): string | null {
+  const text = String(value || "")
+    .trim()
+    .toLowerCase();
 
   return text || null;
 }
 
+function normalizeQuantity(value: any): number {
+  const numberValue = Number(value);
 
-function normalizeQuantity(
-  value: any,
-): number {
-  const numberValue =
-    Number(value);
-
-  if (
-    !Number.isFinite(numberValue) ||
-    numberValue < 1
-  ) {
+  if (!Number.isFinite(numberValue) || numberValue < 1) {
     return 1;
   }
 
-  return Math.floor(
-    numberValue,
-  );
+  return Math.floor(numberValue);
 }
 
-
-function normalizeAsset(
-  asset: any,
-): AssetItem {
+function normalizeAsset(asset: any): AssetItem {
   const assetType =
-    String(
-      asset?.assetType || "",
-    )
+    String(asset?.assetType || "")
       .trim()
-      .toLowerCase() ===
-    "vehicle"
+      .toLowerCase() === "vehicle"
       ? "vehicle"
       : "other";
 
-  const condition =
-    normalizeText(
-      asset?.condition,
-    ) || "Good";
+  const condition = normalizeText(asset?.condition) || "Good";
 
   const subAssetType =
     assetType === "vehicle"
       ? "vehicle"
       : normalizeSubAssetType(
           asset?.subAssetType ??
-            asset?.rawData
-              ?.subAssetType ??
-            asset?.rawData
-              ?.customAssetType,
+            asset?.rawData?.subAssetType ??
+            asset?.rawData?.customAssetType,
         );
 
   const rawData =
     asset?.rawData &&
-    typeof asset.rawData ===
-      "object" &&
-    !Array.isArray(
-      asset.rawData,
-    )
+    typeof asset.rawData === "object" &&
+    !Array.isArray(asset.rawData)
       ? {
           ...asset.rawData,
         }
@@ -147,15 +104,9 @@ function normalizeAsset(
   return {
     ...asset,
 
-    parent:
-      asset?.parent ??
-      asset?.folderId ??
-      null,
+    parent: asset?.parent ?? asset?.folderId ?? null,
 
-    folderId:
-      asset?.folderId ??
-      asset?.parent ??
-      null,
+    folderId: asset?.folderId ?? asset?.parent ?? null,
 
     assetType,
 
@@ -163,12 +114,7 @@ function normalizeAsset(
 
     subAssetType,
 
-    quantity:
-      assetType === "vehicle"
-        ? 1
-        : normalizeQuantity(
-            asset?.quantity,
-          ),
+    quantity: assetType === "vehicle" ? 1 : normalizeQuantity(asset?.quantity),
 
     rawData,
 
@@ -176,45 +122,25 @@ function normalizeAsset(
      * Preserve authoritative server fields.
      */
     val_tech_id:
-      typeof asset?.val_tech_id ===
-      "number"
-        ? asset.val_tech_id
-        : null,
+      typeof asset?.val_tech_id === "number" ? asset.val_tech_id : null,
 
-    client_code:
-      normalizeText(
-        asset?.client_code,
-      ),
+    client_code: normalizeText(asset?.client_code),
 
-    code:
-      normalizeText(
-        asset?.code,
-      ),
+    code: normalizeText(asset?.code),
 
-    employer:
-      normalizeText(
-        asset?.employer,
-      ),
+    employer: normalizeText(asset?.employer),
 
-    asset_source:
-      normalizeText(
-        asset?.asset_source,
-      ),
+    asset_source: normalizeText(asset?.asset_source),
 
-    createdBy:
-      asset?.createdBy ?? null,
+    createdBy: asset?.createdBy ?? null,
 
-    updatedBy:
-      asset?.updatedBy ?? null,
+    updatedBy: asset?.updatedBy ?? null,
 
-    createdAt:
-      asset?.createdAt ?? null,
+    createdAt: asset?.createdAt ?? null,
 
-    updatedAt:
-      asset?.updatedAt ?? null,
+    updatedAt: asset?.updatedAt ?? null,
   } as AssetItem;
 }
-
 
 // -----------------------------------------------------------------------------
 // Project tree download
@@ -225,45 +151,27 @@ async function collectProjectTree(
   parentId: string | null = null,
   acc?: ProjectTreeAccumulator,
 ): Promise<DownloadedProjectTree> {
-  const bucket:
-    ProjectTreeAccumulator =
-    acc ?? {
-      folders: [],
-      assets: [],
+  const bucket: ProjectTreeAccumulator = acc ?? {
+    folders: [],
+    assets: [],
 
-      visitedFolderIds:
-        new Set<string>(),
+    visitedFolderIds: new Set<string>(),
 
-      visitedAssetIds:
-        new Set<string>(),
-    };
+    visitedAssetIds: new Set<string>(),
+  };
 
-  const contents =
-    await projectContentApi.listContents(
-      projectId,
-      parentId,
-    );
+  const contents = await projectContentApi.listContents(projectId, parentId);
 
-  const newFolders:
-    FolderItem[] = [];
+  const newFolders: FolderItem[] = [];
 
   // ---------------------------------------------------------------------------
   // Folders
   // ---------------------------------------------------------------------------
 
-  for (
-    const rawFolder of
-      contents?.folders ?? []
-  ) {
-    const folder =
-      normalizeFolder(
-        rawFolder,
-      );
+  for (const rawFolder of contents?.folders ?? []) {
+    const folder = normalizeFolder(rawFolder);
 
-    const folderId =
-      String(
-        folder?.id || "",
-      ).trim();
+    const folderId = String(folder?.id || "").trim();
 
     if (!folderId) {
       continue;
@@ -272,108 +180,63 @@ async function collectProjectTree(
     /*
      * Prevent duplicate rows and recursive loops.
      */
-    if (
-      bucket.visitedFolderIds.has(
-        folderId,
-      )
-    ) {
+    if (bucket.visitedFolderIds.has(folderId)) {
       continue;
     }
 
-    bucket.visitedFolderIds.add(
-      folderId,
-    );
+    bucket.visitedFolderIds.add(folderId);
 
-    bucket.folders.push(
-      folder,
-    );
+    bucket.folders.push(folder);
 
-    newFolders.push(
-      folder,
-    );
+    newFolders.push(folder);
   }
 
   // ---------------------------------------------------------------------------
   // Assets
   // ---------------------------------------------------------------------------
 
-  for (
-    const rawAsset of
-      contents?.assets ?? []
-  ) {
-    const asset =
-      normalizeAsset(
-        rawAsset,
-      );
+  for (const rawAsset of contents?.assets ?? []) {
+    const asset = normalizeAsset(rawAsset);
 
-    const assetId =
-      String(
-        asset?.id || "",
-      ).trim();
+    const assetId = String(asset?.id || "").trim();
 
     if (!assetId) {
       continue;
     }
 
-    if (
-      bucket.visitedAssetIds.has(
-        assetId,
-      )
-    ) {
+    if (bucket.visitedAssetIds.has(assetId)) {
       continue;
     }
 
-    bucket.visitedAssetIds.add(
-      assetId,
-    );
+    bucket.visitedAssetIds.add(assetId);
 
-    bucket.assets.push(
-      asset,
-    );
+    bucket.assets.push(asset);
   }
 
-
-  for (
-    const folder of
-      newFolders
-  ) {
-    await collectProjectTree(
-      projectId,
-      folder.id,
-      bucket,
-    );
+  for (const folder of newFolders) {
+    await collectProjectTree(projectId, folder.id, bucket);
   }
 
   return {
-    folders:
-      bucket.folders,
+    folders: bucket.folders,
 
-    assets:
-      bucket.assets,
+    assets: bucket.assets,
   };
 }
-
 
 // -----------------------------------------------------------------------------
 // Download project
 // -----------------------------------------------------------------------------
 
-export async function downloadProjectForOffline(
-  project: Project,
-) {
+export async function downloadProjectForOffline(project: Project) {
   // ---------------------------------------------------------------------------
   // Validate before doing anything
   // ---------------------------------------------------------------------------
 
-  const projectId =
-    String(
-      project?.id || "",
-    ).trim();
+  const projectId = String(project?.id || "").trim();
 
   if (!projectId) {
-    throw new Error(
-      "Cannot download project without a project ID.",
-    );
+    throw new Error("Cannot download project without a project ID.");
   }
 
   await initStorage();
@@ -389,14 +252,8 @@ export async function downloadProjectForOffline(
    * If either request fails, the previous offline
    * project remains untouched.
    */
-  const [
-    tree,
-    taxonomy,
-  ] = await Promise.all([
-    collectProjectTree(
-      projectId,
-      null,
-    ),
+  const [tree, taxonomy] = await Promise.all([
+    collectProjectTree(projectId, null),
 
     assetCategoryApi.getAll(),
   ]);
@@ -405,15 +262,7 @@ export async function downloadProjectForOffline(
   // Validate downloaded project
   // ---------------------------------------------------------------------------
 
-  if (
-    !tree ||
-    !Array.isArray(
-      tree.folders,
-    ) ||
-    !Array.isArray(
-      tree.assets,
-    )
-  ) {
+  if (!tree || !Array.isArray(tree.folders) || !Array.isArray(tree.assets)) {
     throw new Error(
       "Invalid project data received while preparing offline download.",
     );
@@ -425,15 +274,9 @@ export async function downloadProjectForOffline(
 
   if (
     !taxonomy ||
-    !Array.isArray(
-      taxonomy.categories,
-    ) ||
-    !Array.isArray(
-      taxonomy.types,
-    ) ||
-    !Array.isArray(
-      taxonomy.names,
-    )
+    !Array.isArray(taxonomy.categories) ||
+    !Array.isArray(taxonomy.types) ||
+    !Array.isArray(taxonomy.names)
   ) {
     throw new Error(
       "Invalid asset taxonomy received while preparing offline download.",
@@ -441,14 +284,11 @@ export async function downloadProjectForOffline(
   }
 
   const taxonomyData = {
-    categories:
-      taxonomy.categories,
+    categories: taxonomy.categories,
 
-    types:
-      taxonomy.types,
+    types: taxonomy.types,
 
-    names:
-      taxonomy.names,
+    names: taxonomy.names,
   };
 
   // ---------------------------------------------------------------------------
@@ -460,9 +300,7 @@ export async function downloadProjectForOffline(
    *
    * AssetGalleryScreen uses this cache when offline.
    */
-  await saveAssetTaxonomyOffline(
-    taxonomyData,
-  );
+  await saveAssetTaxonomyOffline(taxonomyData);
 
   // ---------------------------------------------------------------------------
   // Replace project snapshot atomically
@@ -496,11 +334,9 @@ export async function downloadProjectForOffline(
       id: projectId,
     },
 
-    folders:
-      tree.folders,
+    folders: tree.folders,
 
-    assets:
-      tree.assets,
+    assets: tree.assets,
   });
 
   // ---------------------------------------------------------------------------
@@ -510,21 +346,16 @@ export async function downloadProjectForOffline(
   return {
     projectId,
 
-    folderCount:
-      tree.folders.length,
+    folderCount: tree.folders.length,
 
-    assetCount:
-      tree.assets.length,
+    assetCount: tree.assets.length,
 
     taxonomy: {
-      categoryCount:
-        taxonomy.categories.length,
+      categoryCount: taxonomy.categories.length,
 
-      typeCount:
-        taxonomy.types.length,
+      typeCount: taxonomy.types.length,
 
-      nameCount:
-        taxonomy.names.length,
+      nameCount: taxonomy.names.length,
     },
   };
 }

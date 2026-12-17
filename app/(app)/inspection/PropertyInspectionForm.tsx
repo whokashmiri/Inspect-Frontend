@@ -35,11 +35,7 @@ type PropertyType =
   | "commercial_building"
   | "residential_building";
 
-type InputKeyboardType =
-  | "default"
-  | "numeric"
-  | "decimal-pad"
-  | "phone-pad";
+type InputKeyboardType = "default" | "numeric" | "decimal-pad" | "phone-pad";
 
 type FieldDefinition = {
   key: string;
@@ -64,14 +60,8 @@ type FormValues = Record<string, string | boolean>;
 type PropertyInspectionFormProps = {
   initialValues?: FormValues;
   initialPropertyType?: PropertyType | null;
-  onChange?: (
-    values: FormValues,
-    propertyType: PropertyType | null
-  ) => void;
-  onSubmit?: (
-    values: FormValues,
-    propertyType: PropertyType
-  ) => void;
+  onChange?: (values: FormValues, propertyType: PropertyType | null) => void;
+  onSubmit?: (values: FormValues, propertyType: PropertyType) => void;
   submitLabel?: string;
 };
 
@@ -297,13 +287,7 @@ const landMeasurementFields: FieldDefinition[] = [
     key: "plotShape",
     label: "Plot Shape",
     type: "select",
-    options: [
-      "Regular",
-      "Rectangular",
-      "Square",
-      "Irregular",
-      "Triangular",
-    ],
+    options: ["Regular", "Rectangular", "Square", "Irregular", "Triangular"],
   },
 ];
 
@@ -1325,8 +1309,9 @@ export default function PropertyInspectionForm({
   onSubmit,
   submitLabel = "Save Property Inspection",
 }: PropertyInspectionFormProps) {
-  const [propertyType, setPropertyType] =
-    useState<PropertyType | null>(initialPropertyType);
+  const [propertyType, setPropertyType] = useState<PropertyType | null>(
+    initialPropertyType,
+  );
 
   const [values, setValues] = useState<FormValues>(initialValues);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -1463,9 +1448,7 @@ export default function PropertyInspectionForm({
 
           <Switch
             value={Boolean(value)}
-            onValueChange={(nextValue) =>
-              updateValue(field.key, nextValue)
-            }
+            onValueChange={(nextValue) => updateValue(field.key, nextValue)}
             trackColor={{
               false: BORDER,
               true: SOFT,
@@ -1481,16 +1464,11 @@ export default function PropertyInspectionForm({
         <View key={field.key} style={styles.fieldWrapper}>
           <Text style={styles.label}>
             {field.label}
-            {field.required ? (
-              <Text style={styles.required}> *</Text>
-            ) : null}
+            {field.required ? <Text style={styles.required}> *</Text> : null}
           </Text>
 
           <Pressable
-            style={[
-              styles.selectInput,
-              error ? styles.inputError : null,
-            ]}
+            style={[styles.selectInput, error ? styles.inputError : null]}
             onPress={() => openFieldSelect(field)}
           >
             <Text
@@ -1516,9 +1494,7 @@ export default function PropertyInspectionForm({
       <View key={field.key} style={styles.fieldWrapper}>
         <Text style={styles.label}>
           {field.label}
-          {field.required ? (
-            <Text style={styles.required}> *</Text>
-          ) : null}
+          {field.required ? <Text style={styles.required}> *</Text> : null}
         </Text>
 
         <View
@@ -1571,8 +1547,8 @@ export default function PropertyInspectionForm({
           <View style={styles.headerTextContainer}>
             <Text style={styles.title}>Property Inspection</Text>
             <Text style={styles.subtitle}>
-              Record the physical condition, measurements and available
-              property documentation.
+              Record the physical condition, measurements and available property
+              documentation.
             </Text>
           </View>
         </View>
@@ -1611,13 +1587,11 @@ export default function PropertyInspectionForm({
               <Text style={styles.emptyStateIconText}>⌂</Text>
             </View>
 
-            <Text style={styles.emptyStateTitle}>
-              Select a property type
-            </Text>
+            <Text style={styles.emptyStateTitle}>Select a property type</Text>
 
             <Text style={styles.emptyStateText}>
-              The appropriate inspection fields will appear after you
-              select the property category.
+              The appropriate inspection fields will appear after you select the
+              property category.
             </Text>
           </View>
         ) : (
@@ -1647,9 +1621,7 @@ export default function PropertyInspectionForm({
                   </View>
 
                   <View style={styles.sectionHeadingContainer}>
-                    <Text style={styles.sectionTitle}>
-                      {section.title}
-                    </Text>
+                    <Text style={styles.sectionTitle}>{section.title}</Text>
 
                     {section.description ? (
                       <Text style={styles.sectionDescription}>
@@ -1670,9 +1642,7 @@ export default function PropertyInspectionForm({
               style={styles.submitButton}
               onPress={handleSubmit}
             >
-              <Text style={styles.submitButtonText}>
-                {submitLabel}
-              </Text>
+              <Text style={styles.submitButtonText}>{submitLabel}</Text>
             </TouchableOpacity>
           </>
         )}
@@ -1731,17 +1701,13 @@ export default function PropertyInspectionForm({
                         selected ? styles.radioOuterSelected : null,
                       ]}
                     >
-                      {selected ? (
-                        <View style={styles.radioInner} />
-                      ) : null}
+                      {selected ? <View style={styles.radioInner} /> : null}
                     </View>
 
                     <Text
                       style={[
                         styles.modalOptionText,
-                        selected
-                          ? styles.modalOptionTextSelected
-                          : null,
+                        selected ? styles.modalOptionTextSelected : null,
                       ]}
                     >
                       {item.label}
@@ -1764,10 +1730,7 @@ export default function PropertyInspectionForm({
         animationType="fade"
         onRequestClose={closeFieldSelect}
       >
-        <Pressable
-          style={styles.modalBackdrop}
-          onPress={closeFieldSelect}
-        >
+        <Pressable style={styles.modalBackdrop} onPress={closeFieldSelect}>
           <Pressable
             style={styles.modalCard}
             onPress={(event) => event.stopPropagation()}
@@ -1778,9 +1741,7 @@ export default function PropertyInspectionForm({
                   {fieldSelect.field?.label}
                 </Text>
 
-                <Text style={styles.modalSubtitle}>
-                  Select one option
-                </Text>
+                <Text style={styles.modalSubtitle}>Select one option</Text>
               </View>
 
               <TouchableOpacity
@@ -1820,17 +1781,13 @@ export default function PropertyInspectionForm({
                         selected ? styles.radioOuterSelected : null,
                       ]}
                     >
-                      {selected ? (
-                        <View style={styles.radioInner} />
-                      ) : null}
+                      {selected ? <View style={styles.radioInner} /> : null}
                     </View>
 
                     <Text
                       style={[
                         styles.modalOptionText,
-                        selected
-                          ? styles.modalOptionTextSelected
-                          : null,
+                        selected ? styles.modalOptionTextSelected : null,
                       ]}
                     >
                       {option}

@@ -1,17 +1,8 @@
-
-
 //offline/storage.ts
 
 import { runDbTask } from "./dbQueue";
-import {
-  PendingItem,
-  OfflineProjectRecord,
-} from "./types";
-
-import {
-  offlineDb as db,
-  configureOfflineDb,
-} from "./database";
+import { PendingItem, OfflineProjectRecord } from "./types";
+import { offlineDb as db, configureOfflineDb } from "./database";
 
 type PendingQueueRow = {
   id: string;
@@ -31,7 +22,6 @@ type JsonRow = {
 
 let initialized = false;
 let initializationPromise: Promise<void> | null = null;
-
 
 export function initStorage(): Promise<void> {
   if (initialized) {
@@ -57,7 +47,7 @@ export function initStorage(): Promise<void> {
         // CREATE TABLE / ALTER TABLE /
         // migration code here unchanged.
 
-await db.execAsync(`
+        await db.execAsync(`
   CREATE TABLE IF NOT EXISTS pending_queue (
     id TEXT PRIMARY KEY NOT NULL,
     type TEXT NOT NULL,
@@ -119,16 +109,11 @@ await db.execAsync(`
 
         initialized = true;
 
-        console.log(
-          "✅ Offline storage initialized",
-        );
+        console.log("✅ Offline storage initialized");
       } catch (error) {
         initialized = false;
 
-        console.error(
-          "Storage init failed:",
-          error,
-        );
+        console.error("Storage init failed:", error);
 
         throw error;
       }
@@ -149,7 +134,6 @@ function normalizeAssetFolder(asset: any): string | null {
   return asset.folderId ?? asset.parent ?? null;
 }
 
-
 function getNestedRawDataValue(rawData: any, key?: string | null) {
   if (!rawData || !key) return rawData;
 
@@ -158,8 +142,6 @@ function getNestedRawDataValue(rawData: any, key?: string | null) {
     return acc[part];
   }, rawData);
 }
-
-
 
 function normalizeText(value: any): string | null {
   const text = String(value || "").trim();
@@ -171,7 +153,9 @@ function normalizeCondition(value: any): string | null {
 }
 
 function normalizeSubAssetTypeValue(value: any): string | null {
-  const text = String(value || "").trim().toLowerCase();
+  const text = String(value || "")
+    .trim()
+    .toLowerCase();
   return text || null;
 }
 
@@ -183,8 +167,7 @@ function normalizeOfflineAsset(asset: any) {
       ? "vehicle"
       : "other";
 
-  const condition =
-    normalizeCondition(asset?.condition) || "Good";
+  const condition = normalizeCondition(asset?.condition) || "Good";
 
   const subAssetType =
     assetType === "vehicle"
@@ -211,57 +194,38 @@ function normalizeOfflineAsset(asset: any) {
 
     id: String(asset?.id || asset?._id || ""),
 
-    projectId: String(
-      asset?.projectId || "",
-    ),
+    projectId: String(asset?.projectId || ""),
 
-    folderId:
-      asset?.folderId ??
-      asset?.parent ??
-      null,
+    folderId: asset?.folderId ?? asset?.parent ?? null,
 
-    parent:
-      asset?.parent ??
-      asset?.folderId ??
-      null,
+    parent: asset?.parent ?? asset?.folderId ?? null,
 
     assetType,
     condition,
     subAssetType,
 
     val_tech_id:
-      typeof asset?.val_tech_id === "number"
-        ? asset.val_tech_id
-        : null,
+      typeof asset?.val_tech_id === "number" ? asset.val_tech_id : null,
 
-    client_code:
-      normalizeText(asset?.client_code),
+    client_code: normalizeText(asset?.client_code),
 
-    code:
-      normalizeText(asset?.code),
+    code: normalizeText(asset?.code),
 
-    employer:
-      normalizeText(asset?.employer),
+    employer: normalizeText(asset?.employer),
 
-    asset_source:
-      normalizeText(asset?.asset_source),
+    asset_source: normalizeText(asset?.asset_source),
 
-    createdBy:
-      asset?.createdBy ?? null,
+    createdBy: asset?.createdBy ?? null,
 
-    updatedBy:
-      asset?.updatedBy ?? null,
+    updatedBy: asset?.updatedBy ?? null,
 
-    createdAt:
-      asset?.createdAt ?? null,
+    createdAt: asset?.createdAt ?? null,
 
-    updatedAt:
-      asset?.updatedAt ?? null,
+    updatedAt: asset?.updatedAt ?? null,
 
     rawData,
   };
 }
-
 
 function rawDataValueMatches(value: any, search: string): boolean {
   if (value === null || value === undefined) return false;
@@ -283,7 +247,7 @@ function rawDataValueMatches(value: any, search: string): boolean {
 
   if (typeof value === "object") {
     return Object.values(value).some((item) =>
-      rawDataValueMatches(item, search)
+      rawDataValueMatches(item, search),
     );
   }
 
@@ -307,13 +271,14 @@ function extractRawDataKeys(obj: any, prefix = "", keys = new Set<string>()) {
   return keys;
 }
 
-
-export async function getOfflineRawDataKeys(projectId: string): Promise<string[]> {
+export async function getOfflineRawDataKeys(
+  projectId: string,
+): Promise<string[]> {
   await initStorage();
 
   const rows = await db.getAllAsync<{ data: string }>(
     `SELECT data FROM offline_assets WHERE projectId = ?;`,
-    [projectId]
+    [projectId],
   );
 
   const keys = new Set<string>();
@@ -329,7 +294,6 @@ export async function getOfflineRawDataKeys(projectId: string): Promise<string[]
 
   return Array.from(keys).sort();
 }
-
 
 export async function advancedSearchOfflineAssets({
   projectId,
@@ -359,7 +323,7 @@ export async function advancedSearchOfflineAssets({
     `SELECT data FROM offline_assets
      WHERE projectId = ?
      ORDER BY id DESC;`,
-    [projectId]
+    [projectId],
   );
 
   let assets = rows
@@ -407,9 +371,8 @@ export async function advancedSearchOfflineAssets({
   };
 }
 
-
 export async function savePending(
-  item: Omit<PendingItem, "status" | "retryCount" | "lastAttempt">
+  item: Omit<PendingItem, "status" | "retryCount" | "lastAttempt">,
 ): Promise<string> {
   await initStorage();
 
@@ -435,19 +398,21 @@ export async function savePending(
         fullItem.status,
         fullItem.retryCount ?? 0,
         fullItem.lastAttempt ?? null,
-      ]
-    )
+      ],
+    ),
   );
 
   return fullItem.id;
 }
 
-export async function getPendingByProjectId(projectId: string): Promise<PendingItem[]> {
+export async function getPendingByProjectId(
+  projectId: string,
+): Promise<PendingItem[]> {
   await initStorage();
 
   const rows = await db.getAllAsync<any>(
     `SELECT * FROM pending_queue WHERE projectId = ? ORDER BY createdAt ASC;`,
-    [projectId]
+    [projectId],
   );
 
   return rows.map((row) => ({
@@ -463,25 +428,27 @@ export async function getPendingByProjectId(projectId: string): Promise<PendingI
   }));
 }
 
-export async function getPendingCountByProjectId(projectId: string): Promise<number> {
+export async function getPendingCountByProjectId(
+  projectId: string,
+): Promise<number> {
   await initStorage();
 
   const row = await db.getFirstAsync<{ count: number | string }>(
     `SELECT COUNT(*) as count FROM pending_queue WHERE projectId = ? AND status = 'pending';`,
-    [projectId]
+    [projectId],
   );
 
   return Number(row?.count ?? 0);
 }
 
 export async function getPending(
-  status: PendingItem["status"] = "pending"
+  status: PendingItem["status"] = "pending",
 ): Promise<PendingItem[]> {
   await initStorage();
 
   const rows = await db.getAllAsync<PendingQueueRow>(
     `SELECT * FROM pending_queue WHERE status = ? ORDER BY createdAt ASC;`,
-    [status]
+    [status],
   );
 
   return rows.map((row) => ({
@@ -504,7 +471,7 @@ export async function updateStatus(
   id: string,
   status: PendingItem["status"],
   retryCount?: number,
-  lastAttempt?: number
+  lastAttempt?: number,
 ): Promise<void> {
   await initStorage();
 
@@ -515,27 +482,25 @@ export async function updateStatus(
            retryCount = COALESCE(?, retryCount),
            lastAttempt = ?
        WHERE id = ?;`,
-      [status, retryCount ?? null, lastAttempt ?? null, id]
-    )
+      [status, retryCount ?? null, lastAttempt ?? null, id],
+    ),
   );
 }
-
 
 export async function deletePending(id: string): Promise<void> {
   await initStorage();
 
   await runDbTask(() =>
-    db.runAsync(`DELETE FROM pending_queue WHERE id = ?;`, [id])
+    db.runAsync(`DELETE FROM pending_queue WHERE id = ?;`, [id]),
   );
 }
-
 
 export async function getPendingCount(): Promise<number> {
   try {
     await initStorage();
 
     const result = await db.getFirstAsync<{ count: number | string }>(
-      `SELECT COUNT(*) as count FROM pending_queue WHERE status = 'pending';`
+      `SELECT COUNT(*) as count FROM pending_queue WHERE status = 'pending';`,
     );
 
     return Number(result?.count ?? 0);
@@ -546,7 +511,7 @@ export async function getPendingCount(): Promise<number> {
 
 export async function updatePayload(
   id: string,
-  payload: Record<string, any>
+  payload: Record<string, any>,
 ): Promise<void> {
   await initStorage();
 
@@ -554,24 +519,26 @@ export async function updatePayload(
     db.runAsync(`UPDATE pending_queue SET payload = ? WHERE id = ?;`, [
       JSON.stringify(payload),
       id,
-    ])
+    ]),
   );
 }
 
-
-
 export async function getPendingAssetItemId(
   assetId: string,
-  projectId?: string
+  projectId?: string,
 ): Promise<string | null> {
   await initStorage();
 
-  const rows = await db.getAllAsync<{ id: string; type: string; payload: string }>(
+  const rows = await db.getAllAsync<{
+    id: string;
+    type: string;
+    payload: string;
+  }>(
     `SELECT id, type, payload FROM pending_queue 
      WHERE status = 'pending' AND (type = 'updateAsset' OR type = 'createAsset')
      ${projectId ? "AND projectId = ?" : ""}
      ORDER BY createdAt DESC;`,
-    projectId ? [projectId] : []
+    projectId ? [projectId] : [],
   );
 
   for (const row of rows) {
@@ -594,10 +561,9 @@ export async function getPendingAssetItemId(
   return null;
 }
 
-
 export async function getPendingAssetItem(
   assetId: string,
-  projectId?: string
+  projectId?: string,
 ): Promise<PendingItem | null> {
   await initStorage();
 
@@ -606,7 +572,7 @@ export async function getPendingAssetItem(
      WHERE status = 'pending' AND (type = 'updateAsset' OR type = 'createAsset')
      ${projectId ? "AND projectId = ?" : ""}
      ORDER BY createdAt DESC;`,
-    projectId ? [projectId] : []
+    projectId ? [projectId] : [],
   );
 
   for (const row of rows) {
@@ -624,7 +590,9 @@ export async function getPendingAssetItem(
           type: row.type,
           payload,
           projectId: row.projectId ?? undefined,
-          localMediaUris: row.localMediaUris ? JSON.parse(row.localMediaUris) : [],
+          localMediaUris: row.localMediaUris
+            ? JSON.parse(row.localMediaUris)
+            : [],
           createdAt: Number(row.createdAt),
           status: row.status,
           retryCount: Number(row.retryCount ?? 0),
@@ -655,11 +623,10 @@ export async function saveProjectOffline(project: any) {
         project.userId ?? null,
         JSON.stringify(project),
         Date.now(),
-      ]
-    )
+      ],
+    ),
   );
 }
-
 
 export async function saveFoldersOffline(
   folders: Array<{
@@ -668,7 +635,7 @@ export async function saveFoldersOffline(
     parentId?: string | null;
     parent?: string | null;
     [key: string]: any;
-  }>
+  }>,
 ) {
   await initStorage();
 
@@ -689,7 +656,7 @@ export async function saveFoldersOffline(
           folder.projectId,
           parentId,
           JSON.stringify(normalizedFolder),
-        ]
+        ],
       );
     }
   });
@@ -702,7 +669,7 @@ export async function saveAssetsOffline(
     folderId?: string | null;
     parent?: string | null;
     [key: string]: any;
-  }>
+  }>,
 ) {
   await initStorage();
 
@@ -710,20 +677,15 @@ export async function saveAssetsOffline(
     for (const asset of assets) {
       const folderId = normalizeAssetFolder(asset);
 
-     const normalizedAsset = normalizeOfflineAsset({
-  ...asset,
-  folderId,
-});
+      const normalizedAsset = normalizeOfflineAsset({
+        ...asset,
+        folderId,
+      });
 
       await db.runAsync(
         `INSERT OR REPLACE INTO offline_assets (id, projectId, folderId, data)
          VALUES (?, ?, ?, ?);`,
-        [
-          asset.id,
-          asset.projectId,
-          folderId,
-          JSON.stringify(normalizedAsset),
-        ]
+        [asset.id, asset.projectId, folderId, JSON.stringify(normalizedAsset)],
       );
     }
   });
@@ -770,8 +732,7 @@ export async function replaceOfflineProjectSnapshot({
 
     return {
       ...folder,
-      projectId:
-        String(folder.projectId || projectId),
+      projectId: String(folder.projectId || projectId),
       parentId,
     };
   });
@@ -781,8 +742,7 @@ export async function replaceOfflineProjectSnapshot({
 
     return normalizeOfflineAsset({
       ...asset,
-      projectId:
-        String(asset.projectId || projectId),
+      projectId: String(asset.projectId || projectId),
       folderId,
     });
   });
@@ -795,20 +755,17 @@ export async function replaceOfflineProjectSnapshot({
        * pending_queue is intentionally NOT touched.
        * project_sync_state is intentionally NOT touched.
        */
-      await db.runAsync(
-        `DELETE FROM offline_folders WHERE projectId = ?;`,
-        [projectId],
-      );
+      await db.runAsync(`DELETE FROM offline_folders WHERE projectId = ?;`, [
+        projectId,
+      ]);
 
-      await db.runAsync(
-        `DELETE FROM offline_assets WHERE projectId = ?;`,
-        [projectId],
-      );
+      await db.runAsync(`DELETE FROM offline_assets WHERE projectId = ?;`, [
+        projectId,
+      ]);
 
-      await db.runAsync(
-        `DELETE FROM offline_projects WHERE id = ?;`,
-        [projectId],
-      );
+      await db.runAsync(`DELETE FROM offline_projects WHERE id = ?;`, [
+        projectId,
+      ]);
 
       /*
        * Save project.
@@ -841,13 +798,10 @@ export async function replaceOfflineProjectSnapshot({
        * Save folders.
        */
       for (const folder of normalizedFolders) {
-        const folderId =
-          String(folder?.id || "").trim();
+        const folderId = String(folder?.id || "").trim();
 
         if (!folderId) {
-          throw new Error(
-            "Cannot save offline folder without an ID.",
-          );
+          throw new Error("Cannot save offline folder without an ID.");
         }
 
         await db.runAsync(
@@ -878,17 +832,13 @@ export async function replaceOfflineProjectSnapshot({
        * Save assets.
        */
       for (const asset of normalizedAssets) {
-        const assetId =
-          String(asset?.id || "").trim();
+        const assetId = String(asset?.id || "").trim();
 
         if (!assetId) {
-          throw new Error(
-            "Cannot save offline asset without an ID.",
-          );
+          throw new Error("Cannot save offline asset without an ID.");
         }
 
-        const folderId =
-          normalizeAssetFolder(asset);
+        const folderId = normalizeAssetFolder(asset);
 
         await db.runAsync(
           `
@@ -910,10 +860,7 @@ export async function replaceOfflineProjectSnapshot({
               id: assetId,
               projectId,
               folderId,
-              parent:
-                asset.parent ??
-                folderId ??
-                null,
+              parent: asset.parent ?? folderId ?? null,
             }),
           ],
         );
@@ -922,7 +869,9 @@ export async function replaceOfflineProjectSnapshot({
   });
 }
 
-export async function clearOfflineProjectContents(projectId: string): Promise<void> {
+export async function clearOfflineProjectContents(
+  projectId: string,
+): Promise<void> {
   await initStorage();
 
   await runDbTask(async () => {
@@ -956,11 +905,17 @@ export async function clearAllOfflineData(): Promise<void> {
 
 export async function clearOfflineProject(projectId: string): Promise<void> {
   await initStorage();
- await runDbTask(async ()=> {
-  await db.runAsync(`DELETE FROM offline_projects WHERE id = ?;`, [projectId]);
-  await db.runAsync(`DELETE FROM offline_folders WHERE projectId = ?;`, [projectId]);
-  await db.runAsync(`DELETE FROM offline_assets WHERE projectId = ?;`, [projectId]);
- });
+  await runDbTask(async () => {
+    await db.runAsync(`DELETE FROM offline_projects WHERE id = ?;`, [
+      projectId,
+    ]);
+    await db.runAsync(`DELETE FROM offline_folders WHERE projectId = ?;`, [
+      projectId,
+    ]);
+    await db.runAsync(`DELETE FROM offline_assets WHERE projectId = ?;`, [
+      projectId,
+    ]);
+  });
 }
 
 export async function isProjectDownloaded(projectId: string): Promise<boolean> {
@@ -968,7 +923,7 @@ export async function isProjectDownloaded(projectId: string): Promise<boolean> {
 
   const row = await db.getFirstAsync<{ count: number | string }>(
     `SELECT COUNT(*) as count FROM offline_projects WHERE id = ?;`,
-    [projectId]
+    [projectId],
   );
 
   return Number(row?.count ?? 0) > 0;
@@ -979,7 +934,7 @@ export async function getDownloadedProject(projectId: string) {
 
   const row = await db.getFirstAsync<OfflineProjectRecord>(
     `SELECT * FROM offline_projects WHERE id = ?;`,
-    [projectId]
+    [projectId],
   );
 
   if (!row) return null;
@@ -988,7 +943,7 @@ export async function getDownloadedProject(projectId: string) {
 
 export async function getOfflineContents(
   projectId: string,
-  parentId: string | null
+  parentId: string | null,
 ): Promise<{ folders: any[]; assets: any[] }> {
   await initStorage();
 
@@ -999,25 +954,25 @@ export async function getOfflineContents(
     folderRows = await db.getAllAsync<{ data: string }>(
       `SELECT data FROM offline_folders
        WHERE projectId = ? AND parentId IS NULL;`,
-      [projectId]
+      [projectId],
     );
 
     assetRows = await db.getAllAsync<{ data: string }>(
       `SELECT data FROM offline_assets
        WHERE projectId = ? AND folderId IS NULL;`,
-      [projectId]
+      [projectId],
     );
   } else {
     folderRows = await db.getAllAsync<{ data: string }>(
       `SELECT data FROM offline_folders
        WHERE projectId = ? AND parentId = ?;`,
-      [projectId, parentId]
+      [projectId, parentId],
     );
 
     assetRows = await db.getAllAsync<{ data: string }>(
       `SELECT data FROM offline_assets
        WHERE projectId = ? AND folderId = ?;`,
-      [projectId, parentId]
+      [projectId, parentId],
     );
   }
 
@@ -1039,7 +994,7 @@ export async function getAllDownloadedProjects(): Promise<any[]> {
   await initStorage();
 
   const rows = await db.getAllAsync<JsonRow>(
-    `SELECT data FROM offline_projects ORDER BY downloadedAt DESC;`
+    `SELECT data FROM offline_projects ORDER BY downloadedAt DESC;`,
   );
 
   return rows.map((row) => JSON.parse(row.data));
@@ -1050,21 +1005,19 @@ export async function getDownloadedProjectsByCompany(companyId: string) {
 
   const rows = await db.getAllAsync<{ data: string }>(
     `SELECT data FROM offline_projects WHERE companyId = ? ORDER BY downloadedAt DESC;`,
-    [companyId]
+    [companyId],
   );
 
   return rows.map((row) => JSON.parse(row.data));
 }
 
-export async function upsertOfflineFolder(
-  folder: {
-    id: string;
-    projectId: string;
-    parentId?: string | null;
-    parent?: string | null;
-    [key: string]: any;
-  }
-): Promise<void> {
+export async function upsertOfflineFolder(folder: {
+  id: string;
+  projectId: string;
+  parentId?: string | null;
+  parent?: string | null;
+  [key: string]: any;
+}): Promise<void> {
   await initStorage();
 
   const parentId = normalizeFolderParent(folder);
@@ -1077,35 +1030,33 @@ export async function upsertOfflineFolder(
     db.runAsync(
       `INSERT OR REPLACE INTO offline_folders (id, projectId, parentId, data)
        VALUES (?, ?, ?, ?);`,
-      [folder.id, folder.projectId, parentId, JSON.stringify(normalizedFolder)]
-    )
+      [folder.id, folder.projectId, parentId, JSON.stringify(normalizedFolder)],
+    ),
   );
 }
 
-export async function upsertOfflineAsset(
-  asset: {
-    id: string;
-    projectId: string;
-    folderId?: string | null;
-    parent?: string | null;
-    [key: string]: any;
-  }
-): Promise<void> {
+export async function upsertOfflineAsset(asset: {
+  id: string;
+  projectId: string;
+  folderId?: string | null;
+  parent?: string | null;
+  [key: string]: any;
+}): Promise<void> {
   try {
     await initStorage();
 
     const folderId = normalizeAssetFolder(asset);
-  const normalizedAsset = normalizeOfflineAsset({
-  ...asset,
-  folderId,
-});
+    const normalizedAsset = normalizeOfflineAsset({
+      ...asset,
+      folderId,
+    });
 
     await runDbTask(() =>
       db.runAsync(
         `INSERT OR REPLACE INTO offline_assets (id, projectId, folderId, data)
          VALUES (?, ?, ?, ?);`,
-        [asset.id, asset.projectId, folderId, JSON.stringify(normalizedAsset)]
-      )
+        [asset.id, asset.projectId, folderId, JSON.stringify(normalizedAsset)],
+      ),
     );
   } catch (error) {
     console.error("Error upserting offline asset:", error);
@@ -1113,13 +1064,15 @@ export async function upsertOfflineAsset(
   }
 }
 
-export async function getOfflineAssetById(assetId: string): Promise<any | null> {
+export async function getOfflineAssetById(
+  assetId: string,
+): Promise<any | null> {
   try {
     await initStorage();
 
     const row = await db.getFirstAsync<{ data: string }>(
       `SELECT data FROM offline_assets WHERE id = ?;`,
-      [assetId]
+      [assetId],
     );
 
     if (!row) return null;
@@ -1130,12 +1083,14 @@ export async function getOfflineAssetById(assetId: string): Promise<any | null> 
   }
 }
 
-export async function getOfflineSubAssetTypes(projectId: string): Promise<string[]> {
+export async function getOfflineSubAssetTypes(
+  projectId: string,
+): Promise<string[]> {
   await initStorage();
 
   const rows = await db.getAllAsync<{ data: string }>(
     `SELECT data FROM offline_assets WHERE projectId = ?;`,
-    [projectId]
+    [projectId],
   );
 
   const unique = new Set<string>();
@@ -1160,11 +1115,13 @@ export async function getOfflineSubAssetTypes(projectId: string): Promise<string
     a.localeCompare(b, undefined, {
       sensitivity: "base",
       numeric: true,
-    })
+    }),
   );
 }
 
-export async function getOfflineConditions(projectId: string): Promise<string[]> {
+export async function getOfflineConditions(
+  projectId: string,
+): Promise<string[]> {
   await initStorage();
 
   const defaultConditions = [
@@ -1179,7 +1136,7 @@ export async function getOfflineConditions(projectId: string): Promise<string[]>
 
   const rows = await db.getAllAsync<{ data: string }>(
     `SELECT data FROM offline_assets WHERE projectId = ?;`,
-    [projectId]
+    [projectId],
   );
 
   const unique = new Map<string, string>();
@@ -1205,10 +1162,9 @@ export async function getOfflineConditions(projectId: string): Promise<string[]>
     a.localeCompare(b, undefined, {
       sensitivity: "base",
       numeric: true,
-    })
+    }),
   );
 }
-
 
 export async function renameOfflineSubAssetType({
   projectId,
@@ -1248,9 +1204,13 @@ export async function renameOfflineSubAssetType({
     parent === undefined
       ? `SELECT id, folderId, data FROM offline_assets WHERE projectId = ?;`
       : parent === null
-      ? `SELECT id, folderId, data FROM offline_assets WHERE projectId = ? AND folderId IS NULL;`
-      : `SELECT id, folderId, data FROM offline_assets WHERE projectId = ? AND folderId = ?;`,
-    parent === undefined ? [projectId] : parent === null ? [projectId] : [projectId, parent]
+        ? `SELECT id, folderId, data FROM offline_assets WHERE projectId = ? AND folderId IS NULL;`
+        : `SELECT id, folderId, data FROM offline_assets WHERE projectId = ? AND folderId = ?;`,
+    parent === undefined
+      ? [projectId]
+      : parent === null
+        ? [projectId]
+        : [projectId, parent],
   );
 
   let matchedCount = 0;
@@ -1279,10 +1239,10 @@ export async function renameOfflineSubAssetType({
         subAssetType: newValue,
       });
 
-      await db.runAsync(
-        `UPDATE offline_assets SET data = ? WHERE id = ?;`,
-        [JSON.stringify(updatedAsset), row.id]
-      );
+      await db.runAsync(`UPDATE offline_assets SET data = ? WHERE id = ?;`, [
+        JSON.stringify(updatedAsset),
+        row.id,
+      ]);
 
       modifiedCount += 1;
     }
@@ -1296,7 +1256,6 @@ export async function renameOfflineSubAssetType({
     newSubAssetType: newValue,
   };
 }
-
 
 export async function getProjectSyncState(projectId: string): Promise<{
   projectId: string;
@@ -1315,7 +1274,7 @@ export async function getProjectSyncState(projectId: string): Promise<{
     `SELECT projectId, syncVersion, needsSync, lastSyncAt
      FROM project_sync_state
      WHERE projectId = ?;`,
-    [projectId]
+    [projectId],
   );
 
   if (!row) return null;
@@ -1346,8 +1305,8 @@ export async function saveProjectSyncState(state: {
         Number(state.syncVersion || 0),
         state.needsSync ? 1 : 0,
         state.lastSyncAt ?? null,
-      ]
-    )
+      ],
+    ),
   );
 }
 
@@ -1357,13 +1316,15 @@ export async function getProjectsNeedingSync(): Promise<string[]> {
   const rows = await db.getAllAsync<{ projectId: string }>(
     `SELECT projectId
      FROM project_sync_state
-     WHERE needsSync = 1;`
+     WHERE needsSync = 1;`,
   );
 
   return rows.map((row) => row.projectId);
 }
 
-export async function deleteOfflineFoldersByIds(folderIds: string[]): Promise<void> {
+export async function deleteOfflineFoldersByIds(
+  folderIds: string[],
+): Promise<void> {
   if (!folderIds.length) return;
 
   await initStorage();
@@ -1375,7 +1336,9 @@ export async function deleteOfflineFoldersByIds(folderIds: string[]): Promise<vo
   });
 }
 
-export async function deleteOfflineAssetsByIds(assetIds: string[]): Promise<void> {
+export async function deleteOfflineAssetsByIds(
+  assetIds: string[],
+): Promise<void> {
   if (!assetIds.length) return;
 
   await initStorage();
@@ -1387,12 +1350,10 @@ export async function deleteOfflineAssetsByIds(assetIds: string[]): Promise<void
   });
 }
 
-
 export async function deletePendingCreateAssetByLocalId(
   localAssetId: string,
 ): Promise<void> {
-  const pendingItems =
-    await getPending("pending");
+  const pendingItems = await getPending("pending");
 
   for (const item of pendingItems) {
     if (item.type !== "createAsset") {
@@ -1404,8 +1365,7 @@ export async function deletePendingCreateAssetByLocalId(
     const matches =
       // item.localId === localAssetId ||
       payload.localId === localAssetId ||
-      payload.clientMutationId ===
-        localAssetId;
+      payload.clientMutationId === localAssetId;
 
     if (matches) {
       await deletePending(item.id);

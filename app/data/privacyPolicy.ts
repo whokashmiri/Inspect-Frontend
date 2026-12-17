@@ -16,7 +16,7 @@ export const privacyPolicy: Record<"en" | "ar", PolicyContent> = {
     title: "Privacy Policy",
     lastUpdatedLabel: "Last updated",
     intro:
-      "This Privacy Policy explains how ValueTech (\"we\", \"us\") collects, uses and protects your information when you use the ValueTech asset inspection app and related services.",
+      'This Privacy Policy explains how ValueTech ("we", "us") collects, uses and protects your information when you use the ValueTech asset inspection app and related services.',
     sections: [
       {
         heading: "1. Information we collect",
@@ -72,7 +72,7 @@ export const privacyPolicy: Record<"en" | "ar", PolicyContent> = {
         heading: "7. Your rights",
         body: [
           "You may request access to, correction of, or deletion of your personal information by contacting us using the details below.",
-          "You can delete your account at any time from \"Delete account\" in the app (login screen or profile menu) or on our website at /delete-account. This removes your phone number, name, username, service cities, password and sign-in sessions immediately.",
+          'You can delete your account at any time from "Delete account" in the app (login screen or profile menu) or on our website at /delete-account. This removes your phone number, name, username, service cities, password and sign-in sessions immediately.',
           "Projects, folders, assets, media and inspection records you created for a company belong to that company and are kept after your account is deleted; they will no longer show your name.",
         ],
       },
@@ -100,7 +100,7 @@ export const privacyPolicy: Record<"en" | "ar", PolicyContent> = {
     title: "سياسة الخصوصية",
     lastUpdatedLabel: "آخر تحديث",
     intro:
-      "توضح سياسة الخصوصية هذه كيف تقوم ValueTech (\"نحن\") بجمع معلوماتك واستخدامها وحمايتها عند استخدامك تطبيق ValueTech لفحص الأصول والخدمات المرتبطة به.",
+      'توضح سياسة الخصوصية هذه كيف تقوم ValueTech ("نحن") بجمع معلوماتك واستخدامها وحمايتها عند استخدامك تطبيق ValueTech لفحص الأصول والخدمات المرتبطة به.',
     sections: [
       {
         heading: "١. المعلومات التي نجمعها",
@@ -156,7 +156,7 @@ export const privacyPolicy: Record<"en" | "ar", PolicyContent> = {
         heading: "٧. حقوقك",
         body: [
           "يمكنك طلب الوصول إلى معلوماتك الشخصية أو تصحيحها أو حذفها بالتواصل معنا عبر البيانات أدناه.",
-          "يمكنك حذف حسابك في أي وقت من خيار \"حذف الحساب\" داخل التطبيق (شاشة تسجيل الدخول أو قائمة الملف الشخصي) أو عبر موقعنا على الرابط /delete-account، ويؤدي ذلك إلى حذف رقم جوالك واسمك واسم المستخدم ومدن الخدمة وكلمة المرور وجلسات تسجيل الدخول فورًا.",
+          'يمكنك حذف حسابك في أي وقت من خيار "حذف الحساب" داخل التطبيق (شاشة تسجيل الدخول أو قائمة الملف الشخصي) أو عبر موقعنا على الرابط /delete-account، ويؤدي ذلك إلى حذف رقم جوالك واسمك واسم المستخدم ومدن الخدمة وكلمة المرور وجلسات تسجيل الدخول فورًا.',
           "المشاريع والمجلدات والأصول والوسائط وسجلات الفحص التي أنشأتها لصالح شركة هي ملك لتلك الشركة ويتم الاحتفاظ بها بعد حذف حسابك، ولن يظهر اسمك فيها.",
         ],
       },

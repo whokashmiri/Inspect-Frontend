@@ -103,7 +103,6 @@ export function buildResultsFromRawText(
       imageUri: imageUri ?? null,
     });
   });
-
   return dedupeResults(results);
 }
 
