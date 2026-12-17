@@ -1,11 +1,12 @@
 {
   "companyPage":{
-        "title": "Your Company",
-        "description": "Select A Company",
-        "longDescription": " We’ll keep this space clean until new features arrive.",
-        "header":"Asset Inspection Platform"
+      "title": "Your Company",
+      "description": "Select A Company",
+      "longDescription": " We’ll keep this space clean until new features arrive.",
+      "header":"Asset Inspection Platform"
     },
-    "auth": {
+
+  "auth": {
     "dontHaveAccount": "Don't have an account?",
     "createOne": "Create One",
     "privacyPolicy": "Privacy Policy",
@@ -20,8 +21,8 @@
   "filters": {
     "recent": "Recent",
     "new": "New",
-     "favorite": "Favorite",
-      "done":"Done"
+    "favorite": "Favorite",
+    "done":"Done"
   },
   "projectScreen": {
     "empty": "No projects found.",
@@ -61,15 +62,14 @@
       "done": "Done"
     },
     "stats": {
-   "total": "Total",
+    "total": "Total",
     "done": "Done",
     "incomplete": "Incomplete",
     "not_present": "Not Present",
     "notes":"Notes",
     "assets":"Assets"
-},
+    },
     "filters": {
-      
       "recent": "Recent",
       "new": "New",
       "favorite": "Favorite",
@@ -124,7 +124,7 @@
       "newFolder": "New Folder",
       "newAsset": "New Asset",
       "back": "Back",
-       "clear": "Clear"
+      "clear": "Clear"
     },
     "folderModal": {
       "title": "Create New Folder",
@@ -199,8 +199,6 @@
     "noPhoneNumbers": "No phone numbers"
   },
 
-
-
    "workMode": {
     "workOfflineTitle": "Work offline?",
     "workOfflineMessage": "API requests will stop and your changes will be stored locally until you switch back online.",
@@ -210,7 +208,7 @@
   "company": {
     "company": "Company",
     "allCompanies": "All Companies",
-     "filterByCompany": "Filter by Company",
+    "filterByCompany": "Filter by Company",
     "selectCompanyToShowProjects": "Select a company to show assigned projects"
   },
 
@@ -225,10 +223,8 @@
     "selectDate": "Select inspection date",
     "saveDetails": "Save inspection details",
     "switchOnlineToSave": "Switch online to save",
-     "inspectionVideos": "Inspection videos"
+    "inspectionVideos": "Inspection videos"
   },
-
-
 
  "conditions": {
     "condition": {
@@ -411,8 +407,8 @@
     "photosProcessedSuccessfully": "{{count}} photos processed successfully",
     "couldNotProcessCapturedPhotos": "Could not process the captured photos",
     "noValidPhotosCaptured": "No valid photos were captured",
-     "conditionExample": "e.g. Needs Repair",
-     "mainPhoto":"Main photo"
+    "conditionExample": "e.g. Needs Repair",
+    "mainPhoto":"Main photo"
 
 },
   "camera": {
@@ -441,9 +437,7 @@
     "flash": "Flash",
     "flash_on": "On",
     "flash_off": "Off",
-
     "title": "Offline Multi Scanner",
-
     "modes": {
       "barcode": "QR / Barcode",
       "generalText": "General Text",
@@ -453,25 +447,19 @@
 
     "active": "Active",
     "none": "None",
-
     "extractedResults": "Extracted Results",
     "processing": "Processing offline...",
-
     "noResults": "No results yet. Scan live for barcode or capture for OCR.",
-
     "capture": "Capture",
     "save": "Save",
 
     "alerts": {
       "selectModeTitle": "Select a scan mode",
       "selectModeDesc": "Please enable at least one scan option.",
-
       "noTextTitle": "No text found",
       "noTextDesc": "Try again with better light or a steadier shot.",
-
       "failedTitle": "Scan failed",
       "failedDesc": "Could not process the image. Please try again.",
-
       "noResultsTitle": "No results",
       "noResultsDesc": "Nothing to save yet."
     }
@@ -488,18 +476,13 @@
   "login": {
     "title": "Welcome Back",
     "subtitle": "Sign in to continue",
-
     "username": "Phone Number",
     "password": "Password",
-
     "usernamePlaceholder": "Phone Number",
     "passwordPlaceholder": "Your password",
-
     "forgotPassword": "Forgot password?",
     "signIn": "Sign in",
-
     "togglePassword": "Toggle password visibility",
-
     "failedTitle": "Login failed",
 
     "errors": {
@@ -586,13 +569,7 @@
       "securityFacility": "Security Facility",
       "medicalFacility": "Medical Facility"
     }
-  }
-
-
-
-
-
-,
+  },
   "deleteAccount": {
     "title": "Delete account",
     "intro": "Delete your ValueTech account. Confirm with the phone number and password you use to sign in. Deletion is immediate and cannot be undone.",

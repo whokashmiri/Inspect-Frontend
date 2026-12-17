@@ -21,7 +21,7 @@
     "recent": "الأحدث",
     "new": "جديد",
     "favorite": "المفضلة",
-  "done": "منجز"
+    "done": "منجز"
   },
   "projectScreen": {
     "empty": "لا توجد مشاريع.",
@@ -29,7 +29,7 @@
     "company": "الشركة: {{name}}",
     "availableOffline": "متاح بدون اتصال",
     "pendingSync": "بانتظار المزامنة: {{count}}",
-     "findProjects": "البحث عن المشاريع حسب الاسم...",
+    "findProjects": "البحث عن المشاريع حسب الاسم...",
     "errors": {
       "nameRequired": "اسم المشروع مطلوب.",
       "createFailed": "فشل إنشاء المشروع.",
@@ -122,7 +122,6 @@
       "newAsset": "أصل جديد",
       "back": "رجوع",
       "clear": "مسح"
-
     },
     "folderModal": {
       "title": "إنشاء مجلد جديد",
@@ -175,7 +174,7 @@
     "refresh": "تحديث"
   },
 
-   "profile": {
+  "profile": {
     "phone": "رقم الهاتف",
     "completeProfileToWork": "أكمل ملفك الشخصي للبدء في العمل",
     "name": "الاسم",
@@ -186,13 +185,13 @@
   },
 
  
-   "project": {
+  "project": {
     "projectInfo": "معلومات المشروع",
     "inspectorFiles": "ملفات المفتش",
     "noFilesForLocation": "لا توجد ملفات لهذا الموقع"
   },
 
-    "location": {
+  "location": {
     "location": "الموقع",
     "locations": "المواقع",
     "noLocationsFound": "لم يتم العثور على مواقع",
@@ -201,9 +200,9 @@
   },
 
    "workMode": {
-    "workOfflineTitle": "العمل دون اتصال؟",
-    "workOfflineMessage": "سيتم إيقاف طلبات واجهة البرمجة (API)، وسيتم حفظ جميع التغييرات محليًا حتى تعود إلى وضع الاتصال بالإنترنت.",
-    "workOffline": "العمل دون اتصال"
+      "workOfflineTitle": "العمل دون اتصال؟",
+      "workOfflineMessage": "سيتم إيقاف طلبات واجهة البرمجة (API)، وسيتم حفظ جميع التغييرات محليًا حتى تعود إلى وضع الاتصال بالإنترنت.",
+      "workOffline": "العمل دون اتصال"
   },
 
   "company": {
@@ -240,66 +239,66 @@
   },
 
  "assetCategory": {
-  "title": "اختيار الأصل",
-  "subtitle": "اختر الأصل أو خصّصه",
-  "subtitleOffline": "اختر الأصل أو خصّصه • غير متصل",
-  "clear": "مسح",
-  "errorOfflineUnavailable": "اقتراحات الأصول غير متاحة حاليًا دون اتصال. نزّل المشروع أثناء الاتصال أولًا.",
-  "errorLoadFailed": "تعذر تحميل فئات الأصول.",
-  "retry": "إعادة المحاولة",
-  "category": "الفئة",
-  "type": "النوع",
-  "assetName": "اسم الأصل",
-  "allCategories": "كل الفئات",
-  "allTypes": "كل الأنواع",
-  "searchPlaceholder": "ابحث في الأصول أو الأخيرة...",
-  "recent": "الأخيرة",
-  "recentHint": "اضغط على الصورة لعرض الصور",
-  "loadMore": "عرض المزيد",
-  "unknown": "غير معروف",
-  "searchResults": "نتائج البحث",
-  "favorites": "المفضلة",
-  "assets": "الأصول",
-  "suggestedAssets": "أصول مقترحة",
-  "matchingType": "مطابق لـ {{type}}",
-  "matchingCategory": "مطابق لـ {{category}}",
-  "matchingAll": "مطابقة من جميع الفئات",
-  "favoritesSubtitle": "أصولك المفضلة",
-  "typeCategorySubtitle": "{{type}} • {{category}}",
-  "categoryAllTypesSubtitle": "{{category}} • كل الأنواع",
-  "selectOrSearch": "اختر عنصرًا أو ابحث ضمن جميع الأصول المتاحة",
-  "add": "إضافة",
-  "noFavoriteAssets": "لا توجد أصول مفضلة",
-  "noMatchingAssets": "لا توجد أصول مطابقة",
-  "emptyStateHint": "جرّب بحثًا آخر أو اختر فئة ونوعًا.",
-  "unknownAsset": "أصل غير معروف",
-  "unknownAssetHint": "استخدمه فقط عندما يتعذر تحديد الأصل",
-  "useUnknown": "استخدام غير معروف",
-  "pickerSubtitleCategory": "اختر فئة أو أضِفها للمفضلة أو عدّلها أو أضِف فئة جديدة",
-  "searchCategories": "ابحث في الفئات...",
-  "searchTypes": "ابحث في الأنواع...",
-  "addCategory": "إضافة فئة",
-  "addType": "إضافة نوع",
-  "cancel": "إلغاء",
-  "newCategory": "فئة جديدة",
-  "newType": "نوع جديد",
-  "noMatchingCategories": "لا توجد فئات مطابقة",
-  "noMatchingTypes": "لا توجد أنواع مطابقة",
-  "addAsset": "إضافة أصل",
-  "createFromRecent": "إنشاء من الأخيرة",
-  "createFromRecentSubtitle": "ينشئ اختيار أصل جديد. سجل قاعدة بيانات الأصول الأخيرة لا يتم تعديله.",
-  "addAssetSubtitle": "اختر قيمة موجودة أو اكتب فئة ونوعًا واسم أصل جديد.",
-  "selectOrAddCategory": "اختر فئة أو أضِف فئة جديدة",
-  "noCategoriesFound": "لم يتم العثور على فئات",
-  "selectOrAddType": "اختر نوعًا أو أضِف نوعًا جديدًا",
-  "selectCategoryFirst": "اختر الفئة أولًا",
-  "noTypesFound": "لم يتم العثور على أنواع",
-  "selectOrAddAssetName": "اختر اسم أصل أو أضِف اسمًا جديدًا",
-  "selectTypeFirst": "اختر النوع أولًا",
-  "noAssetNamesFound": "لم يتم العثور على أسماء أصول",
-  "save": "حفظ",
-  "use": "استخدام",
-  "noImages": "لا توجد صور"
+    "title": "اختيار الأصل",
+    "subtitle": "اختر الأصل أو خصّصه",
+    "subtitleOffline": "اختر الأصل أو خصّصه • غير متصل",
+    "clear": "مسح",
+    "errorOfflineUnavailable": "اقتراحات الأصول غير متاحة حاليًا دون اتصال. نزّل المشروع أثناء الاتصال أولًا.",
+    "errorLoadFailed": "تعذر تحميل فئات الأصول.",
+    "retry": "إعادة المحاولة",
+    "category": "الفئة",
+    "type": "النوع",
+    "assetName": "اسم الأصل",
+    "allCategories": "كل الفئات",
+    "allTypes": "كل الأنواع",
+    "searchPlaceholder": "ابحث في الأصول أو الأخيرة...",
+    "recent": "الأخيرة",
+    "recentHint": "اضغط على الصورة لعرض الصور",
+    "loadMore": "عرض المزيد",
+    "unknown": "غير معروف",
+    "searchResults": "نتائج البحث",
+    "favorites": "المفضلة",
+    "assets": "الأصول",
+    "suggestedAssets": "أصول مقترحة",
+    "matchingType": "مطابق لـ {{type}}",
+    "matchingCategory": "مطابق لـ {{category}}",
+    "matchingAll": "مطابقة من جميع الفئات",
+    "favoritesSubtitle": "أصولك المفضلة",
+    "typeCategorySubtitle": "{{type}} • {{category}}",
+    "categoryAllTypesSubtitle": "{{category}} • كل الأنواع",
+    "selectOrSearch": "اختر عنصرًا أو ابحث ضمن جميع الأصول المتاحة",
+    "add": "إضافة",
+    "noFavoriteAssets": "لا توجد أصول مفضلة",
+    "noMatchingAssets": "لا توجد أصول مطابقة",
+    "emptyStateHint": "جرّب بحثًا آخر أو اختر فئة ونوعًا.",
+    "unknownAsset": "أصل غير معروف",
+    "unknownAssetHint": "استخدمه فقط عندما يتعذر تحديد الأصل",
+    "useUnknown": "استخدام غير معروف",
+    "pickerSubtitleCategory": "اختر فئة أو أضِفها للمفضلة أو عدّلها أو أضِف فئة جديدة",
+    "searchCategories": "ابحث في الفئات...",
+    "searchTypes": "ابحث في الأنواع...",
+    "addCategory": "إضافة فئة",
+    "addType": "إضافة نوع",
+    "cancel": "إلغاء",
+    "newCategory": "فئة جديدة",
+    "newType": "نوع جديد",
+    "noMatchingCategories": "لا توجد فئات مطابقة",
+    "noMatchingTypes": "لا توجد أنواع مطابقة",
+    "addAsset": "إضافة أصل",
+    "createFromRecent": "إنشاء من الأخيرة",
+    "createFromRecentSubtitle": "ينشئ اختيار أصل جديد. سجل قاعدة بيانات الأصول الأخيرة لا يتم تعديله.",
+    "addAssetSubtitle": "اختر قيمة موجودة أو اكتب فئة ونوعًا واسم أصل جديد.",
+    "selectOrAddCategory": "اختر فئة أو أضِف فئة جديدة",
+    "noCategoriesFound": "لم يتم العثور على فئات",
+    "selectOrAddType": "اختر نوعًا أو أضِف نوعًا جديدًا",
+    "selectCategoryFirst": "اختر الفئة أولًا",
+    "noTypesFound": "لم يتم العثور على أنواع",
+    "selectOrAddAssetName": "اختر اسم أصل أو أضِف اسمًا جديدًا",
+    "selectTypeFirst": "اختر النوع أولًا",
+    "noAssetNamesFound": "لم يتم العثور على أسماء أصول",
+    "save": "حفظ",
+    "use": "استخدام",
+    "noImages": "لا توجد صور"
 },
   "asset": {
     "createAsset": "إنشاء أصل",
@@ -324,13 +323,13 @@
     "assetType": "نوع الأصل",
     "location": "الموقع",
     "locationExample": "مثال: المبنى الرئيسي / الطابق الثالث / الموارد البشرية",
-     "employer": "جهة العمل",
-  "addEmployer": "إضافة جهة العمل",
-  "searchOrAddEmployer": "ابحث عن جهة عمل أو أضف جهة عمل",
-     "quantity": "الكمية",
+    "employer": "جهة العمل",
+    "addEmployer": "إضافة جهة العمل",
+    "searchOrAddEmployer": "ابحث عن جهة عمل أو أضف جهة عمل",
+    "quantity": "الكمية",
     "assetPhotos": "صور الأصل {{count}}",
     "editAssetType": "تعديل نوع الأصل",
-     "carPlate": "لوحة المركبة",
+    "carPlate": "لوحة المركبة",
     "carDetails": "تفاصيل المركبة",
     "odometer": "عداد المسافة",
     "vehiclePhotos": "صور المركبة {{count}}",
@@ -365,7 +364,7 @@
     "saved": "محفوظ",
     "back": "رجوع",
     "next": "التالي",
-     "optimizing": "جارٍ تحسين الصور...",
+    "optimizing": "جارٍ تحسين الصور...",
     "processingPhotos": "جارٍ معالجة الصور...",
     "saving": "جارٍ الحفظ...",
     "saveAndNext": "حفظ والانتقال للتالي",
@@ -433,7 +432,6 @@
     "flash": "الفلاش",
     "flash_on": "تشغيل",
     "flash_off": "إيقاف",
-
     "title": "ماسح متعدد بدون إنترنت",
 
     "modes": {
@@ -445,25 +443,19 @@
 
     "active": "النشط",
     "none": "لا يوجد",
-
     "extractedResults": "النتائج المستخرجة",
     "processing": "جارٍ المعالجة بدون إنترنت...",
-
     "noResults": "لا توجد نتائج بعد. امسح مباشرة للباركود أو التقط صورة للنص.",
-
     "capture": "التقاط",
     "save": "حفظ",
 
     "alerts": {
       "selectModeTitle": "اختر وضع المسح",
       "selectModeDesc": "يرجى تفعيل خيار واحد على الأقل.",
-
       "noTextTitle": "لم يتم العثور على نص",
       "noTextDesc": "حاول مرة أخرى بإضاءة أفضل أو بثبات أكبر.",
-
       "failedTitle": "فشل المسح",
       "failedDesc": "تعذر معالجة الصورة. حاول مرة أخرى.",
-
       "noResultsTitle": "لا توجد نتائج",
       "noResultsDesc": "لا يوجد شيء للحفظ بعد."
     }
@@ -480,18 +472,13 @@
   "login": {
     "title": "مرحبًا بعودتك",
     "subtitle": "سجّل الدخول للمتابعة",
-
     "username": "اسم المستخدم",
     "password": "كلمة المرور",
-
     "usernamePlaceholder": "اسم المستخدم",
     "passwordPlaceholder": "كلمة المرور",
-
     "forgotPassword": "هل نسيت كلمة المرور؟",
     "signIn": "تسجيل الدخول",
-
     "togglePassword": "إظهار أو إخفاء كلمة المرور",
-
     "failedTitle": "فشل تسجيل الدخول",
 
     "errors": {
@@ -515,58 +502,58 @@
     "userFallback": "مستخدم"
   },
   "roles": {
-    "Manager": "مدير",
-    "Inspector": "مفتش",
-    "Valuator": "مقيّم",
-    "company_admin": "مدير الشركة"
+      "Manager": "مدير",
+      "Inspector": "مفتش",
+      "Valuator": "مقيّم",
+      "company_admin": "مدير الشركة"
   },
   "inspectionType":{
-     "title": "اختر نوع الفحص",
-  "subtitle": "حدد نوع الفحص الذي ترغب في البدء به.",
-  "realEstate": "العقارات",
-  "equipment": "المعدات"
+      "title": "اختر نوع الفحص",
+      "subtitle": "حدد نوع الفحص الذي ترغب في البدء به.",
+      "realEstate": "العقارات",
+      "equipment": "المعدات"
   },
   "assetInspection": {
-    "title": "معاينة الأصل",
-    "imagesVideos": "الصور والفيديوهات",
-    "camera": "الكاميرا",
-    "gallery": "المعرض",
-    "noMedia": "لم يتم اختيار صور أو فيديوهات بعد.",
-    "propertyType": "نوع العقار",
-    "typeOfRealEstate": "نوع العقار",
-    "buildingCondition": "حالة المبنى",
-    "underConstruction": "تحت الإنشاء",
-    "used": "مستخدم",
-    "new": "جديد",
-    "other": "أخرى",
-    "describeOtherCondition": "اكتب وصف الحالة الأخرى",
-    "buildingCompletion": "نسبة إنجاز المبنى %",
-    "percent": "%",
-    "surroundingEnvironment": "البيئة المحيطة المؤثرة على العقار",
-    "availableServices": "الخدمات والمرافق المتوفرة في العقار",
-    "sanitaryDrainage": "الصرف الصحي / شبكة الصرف",
-    "telephoneLine": "خط هاتف",
-    "electricity": "الكهرباء",
-    "units": "الوحدات",
-    "waterMeters": "عدد عدادات المياه",
-    "electricityMeters": "عدد عدادات الكهرباء",
-    "count": "العدد",
-    "saveInspection": "حفظ المعاينة",
-    "loadingTransaction": "جاري تحميل المعاملة...",
-    "video": "فيديو",
-    "successTitle": "تم بنجاح",
-    "successMessage": "تم حفظ معاينة المعاملة بنجاح.",
-    "errorTitle": "خطأ",
-    "failedLoad": "فشل تحميل المعاملة.",
-    "somethingWrong": "حدث خطأ ما.",
-    "missingTransactionTitle": "المعاملة مفقودة",
-    "missingTransactionMessage": "معرف المعاملة مطلوب.",
-    "missingProjectTitle": "المشروع مفقود",
-    "missingProjectMessage": "معرف المشروع مطلوب لرفع الملفات.",
-    "permissionRequired": "الصلاحية مطلوبة",
-    "mediaPermissionMessage": "يرجى السماح بالوصول إلى الوسائط.",
-    "saveContinue": "حفظ والمتابعة إلى التفاصيل",
-    "notAvailable": "غير متوفر",
+      "title": "معاينة الأصل",
+      "imagesVideos": "الصور والفيديوهات",
+      "camera": "الكاميرا",
+      "gallery": "المعرض",
+      "noMedia": "لم يتم اختيار صور أو فيديوهات بعد.",
+      "propertyType": "نوع العقار",
+      "typeOfRealEstate": "نوع العقار",
+      "buildingCondition": "حالة المبنى",
+      "underConstruction": "تحت الإنشاء",
+      "used": "مستخدم",
+      "new": "جديد",
+      "other": "أخرى",
+      "describeOtherCondition": "اكتب وصف الحالة الأخرى",
+      "buildingCompletion": "نسبة إنجاز المبنى %",
+      "percent": "%",
+      "surroundingEnvironment": "البيئة المحيطة المؤثرة على العقار",
+      "availableServices": "الخدمات والمرافق المتوفرة في العقار",
+      "sanitaryDrainage": "الصرف الصحي / شبكة الصرف",
+      "telephoneLine": "خط هاتف",
+      "electricity": "الكهرباء",
+      "units": "الوحدات",
+      "waterMeters": "عدد عدادات المياه",
+      "electricityMeters": "عدد عدادات الكهرباء",
+      "count": "العدد",
+      "saveInspection": "حفظ المعاينة",
+      "loadingTransaction": "جاري تحميل المعاملة...",
+      "video": "فيديو",
+      "successTitle": "تم بنجاح",
+      "successMessage": "تم حفظ معاينة المعاملة بنجاح.",
+      "errorTitle": "خطأ",
+      "failedLoad": "فشل تحميل المعاملة.",
+      "somethingWrong": "حدث خطأ ما.",
+      "missingTransactionTitle": "المعاملة مفقودة",
+      "missingTransactionMessage": "معرف المعاملة مطلوب.",
+      "missingProjectTitle": "المشروع مفقود",
+      "missingProjectMessage": "معرف المشروع مطلوب لرفع الملفات.",
+      "permissionRequired": "الصلاحية مطلوبة",
+      "mediaPermissionMessage": "يرجى السماح بالوصول إلى الوسائط.",
+      "saveContinue": "حفظ والمتابعة إلى التفاصيل",
+      "notAvailable": "غير متوفر",
     "environment": {
       "mosque": "مسجد",
       "commercialMarket": "سوق تجاري",
@@ -578,31 +565,26 @@
       "securityFacility": "مرفق أمني",
       "medicalFacility": "مرفق طبي"
     }
-  }
-
-
-
-
-,
-  "deleteAccount": {
-    "title": "حذف الحساب",
-    "intro": "احذف حسابك في ValueTech. أكّد باستخدام رقم الجوال وكلمة المرور التي تسجّل الدخول بها. يتم الحذف فورًا ولا يمكن التراجع عنه.",
-    "deletedTitle": "ما الذي سيتم حذفه",
-    "d1": "بياناتك الشخصية: رقم الجوال والاسم واسم المستخدم ومدن الخدمة.",
-    "d2": "كلمة المرور وجميع جلسات تسجيل الدخول النشطة، ولن تتمكن من تسجيل الدخول مرة أخرى.",
-    "d3": "يتم تحرير رقم جوالك، ويمكنك التسجيل لاحقًا بحساب جديد.",
-    "keptTitle": "ما الذي سيتم الاحتفاظ به",
-    "k1": "المشاريع والمجلدات والأصول والصور ومقاطع الفيديو وسجلات الفحص التي أنشأتها لصالح شركة، فهي ملك للشركة وتبقى متاحة لها.",
-    "k2": "لن يظهر اسمك في هذه السجلات، وستظهر على أنها من إنشاء \"مستخدم محذوف\".",
-    "phone": "رقم الجوال",
-    "password": "كلمة المرور",
-    "confirm": "أفهم أن حسابي سيُحذف نهائيًا ولا يمكن التراجع عن ذلك.",
-    "submit": "حذف حسابي",
-    "cancel": "إلغاء",
-    "confirmTitle": "حذف الحساب؟",
-    "confirmMessage": "سيؤدي هذا إلى حذف حسابك نهائيًا ولا يمكن التراجع عنه.",
-    "doneTitle": "تم حذف الحساب",
-    "doneMessage": "تم حذف حسابك.",
-    "failedTitle": "تعذّر حذف الحساب"
+  },
+    "deleteAccount": {
+      "title": "حذف الحساب",
+      "intro": "احذف حسابك في ValueTech. أكّد باستخدام رقم الجوال وكلمة المرور التي تسجّل الدخول بها. يتم الحذف فورًا ولا يمكن التراجع عنه.",
+      "deletedTitle": "ما الذي سيتم حذفه",
+      "d1": "بياناتك الشخصية: رقم الجوال والاسم واسم المستخدم ومدن الخدمة.",
+      "d2": "كلمة المرور وجميع جلسات تسجيل الدخول النشطة، ولن تتمكن من تسجيل الدخول مرة أخرى.",
+      "d3": "يتم تحرير رقم جوالك، ويمكنك التسجيل لاحقًا بحساب جديد.",
+      "keptTitle": "ما الذي سيتم الاحتفاظ به",
+      "k1": "المشاريع والمجلدات والأصول والصور ومقاطع الفيديو وسجلات الفحص التي أنشأتها لصالح شركة، فهي ملك للشركة وتبقى متاحة لها.",
+      "k2": "لن يظهر اسمك في هذه السجلات، وستظهر على أنها من إنشاء \"مستخدم محذوف\".",
+      "phone": "رقم الجوال",
+      "password": "كلمة المرور",
+      "confirm": "أفهم أن حسابي سيُحذف نهائيًا ولا يمكن التراجع عن ذلك.",
+      "submit": "حذف حسابي",
+      "cancel": "إلغاء",
+      "confirmTitle": "حذف الحساب؟",
+      "confirmMessage": "سيؤدي هذا إلى حذف حسابك نهائيًا ولا يمكن التراجع عنه.",
+      "doneTitle": "تم حذف الحساب",
+      "doneMessage": "تم حذف حسابك.",
+      "failedTitle": "تعذّر حذف الحساب"
   }
 }
