@@ -30,6 +30,7 @@
     "expo-font": "~55.0.6",
     "expo-image-manipulator": "~55.0.19",
     "expo-image-picker": "~55.0.19",
+    "expo-in-app-updates": "^0.14.0",
     "expo-location": "~55.1.12",
     "expo-media-library": "~55.0.15",
     "expo-router": "~55.0.13",
