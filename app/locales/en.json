@@ -587,5 +587,10 @@
     "doneTitle": "Account deleted",
     "doneMessage": "Your account has been deleted.",
     "failedTitle": "Could not delete account"
+  },
+   "forceUpdate": {
+    "title": "Update Required",
+    "message": "A new version of ValueTech is available. Please update the app to continue.",
+    "button": "Update Now"
   }
 }
