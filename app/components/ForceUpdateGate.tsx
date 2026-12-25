@@ -15,12 +15,14 @@ import {
   View,
 } from "react-native";
 import * as InAppUpdates from "expo-in-app-updates";
+import { useTranslation } from "react-i18next";
 
 const PACKAGE_NAME = "com.valuetech.app";
 const PLAY_STORE_MARKET_URL = `market://details?id=${PACKAGE_NAME}`;
 const PLAY_STORE_WEB_URL = `https://play.google.com/store/apps/details?id=${PACKAGE_NAME}`;
 
 export default function ForceUpdateGate({ children }: { children: ReactNode }) {
+  const { t } = useTranslation();
   const [updateRequired, setUpdateRequired] = useState(false);
   const [starting, setStarting] = useState(false);
   const checking = useRef(false);
@@ -84,15 +86,13 @@ export default function ForceUpdateGate({ children }: { children: ReactNode }) {
       >
         <View style={styles.container}>
           <Image source={require("../../assets/Logo.png")} style={styles.logo} resizeMode="contain" />
-          <Text style={styles.title}>Update Required</Text>
-          <Text style={styles.message}>
-            A new version of ValueTech is available. Please update the app to continue.
-          </Text>
+          <Text style={styles.title}>{t("forceUpdate.title")}</Text>
+          <Text style={styles.message}>{t("forceUpdate.message")}</Text>
           <TouchableOpacity style={styles.button} onPress={startUpdate} disabled={starting} activeOpacity={0.8}>
             {starting ? (
               <ActivityIndicator color="#0c0c0c" />
             ) : (
-              <Text style={styles.buttonText}>Update Now</Text>
+              <Text style={styles.buttonText}>{t("forceUpdate.button")}</Text>
             )}
           </TouchableOpacity>
         </View>
