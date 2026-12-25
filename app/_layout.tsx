@@ -7,10 +7,12 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { StyleSheet } from "react-native";
 import { AuthProvider } from "../api/AuthContext";
 import { ConnectivityProvider } from "./components/connectivity/ConnectivityContext";
+import ForceUpdateGate from "./components/ForceUpdateGate";
 
 export default function RootLayout() {
   return (
     <GestureHandlerRootView style={styles.root}>
+      <ForceUpdateGate>
       <ConnectivityProvider>
         <AuthProvider>
           <Stack
@@ -24,6 +26,7 @@ export default function RootLayout() {
           />
         </AuthProvider>
       </ConnectivityProvider>
+      </ForceUpdateGate>
     </GestureHandlerRootView>
   );
 }
