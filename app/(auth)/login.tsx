@@ -186,12 +186,12 @@ export default function LoginScreen() {
           >
             <Text style={styles.privacyText}>{t("auth.privacyPolicy")}</Text>
           </TouchableOpacity>
-          <TouchableOpacity
+          {/* <TouchableOpacity
             style={styles.privacyWrap}
             onPress={() => router.push("/delete-account")}
           >
             <Text style={styles.privacyText}>{t("auth.deleteAccount")}</Text>
-          </TouchableOpacity>
+          </TouchableOpacity> */}
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -294,11 +294,11 @@ const styles = StyleSheet.create({
   eyeIcon: { fontSize: 18, color: MUTED },
 
   inputError: { borderColor: "#FF453A" },
-  errorText: { 
-    fontSize: 12, 
-    color: "#FF453A", 
-    marginTop: 5, 
-    marginLeft: 2 
+  errorText: {
+    fontSize: 12,
+    color: "#FF453A",
+    marginTop: 5,
+    marginLeft: 2,
   },
 
   forgotWrap: {
