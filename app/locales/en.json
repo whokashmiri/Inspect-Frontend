@@ -102,6 +102,7 @@
     "search": {
       "placeholderWithKey": "Search {{key}} value",
       "placeholderAll": "Search all raw data values",
+      "placeholderValTechId": "Search by Value Tech ID",
       "fieldPickerLabel": "All"
     },
     "fieldModal": {
