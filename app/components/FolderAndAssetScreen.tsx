@@ -429,6 +429,7 @@ export default function FolderAndAssetScreen({ route }: Props) {
     "all" | "done" | "incomplete" | "not_present"
   >("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [searchByValTechId, setSearchByValTechId] = useState(false);
 
   useEffect(() => {
     const loadRawDataKeys = async () => {
@@ -791,9 +792,11 @@ export default function FolderAndAssetScreen({ route }: Props) {
 
             const matchesSearch =
               !query ||
-              rawDataValueMatches(asset.code, query) ||
-              rawDataValueMatches(asset.name, query) ||
-              rawDataValueMatches(cleanAssetRawData(asset.rawData), query);
+              (searchByValTechId
+                ? rawDataValueMatches(asset.val_tech_id, query)
+                : rawDataValueMatches(asset.code, query) ||
+                  rawDataValueMatches(asset.name, query) ||
+                  rawDataValueMatches(cleanAssetRawData(asset.rawData), query));
 
             return matchesSelectedFilters && matchesSearch;
           });
@@ -826,6 +829,7 @@ export default function FolderAndAssetScreen({ route }: Props) {
           filter,
           page,
           SEARCH_PAGE_SIZE,
+          searchByValTechId ? "val_tech_id" : undefined,
         );
         const nextAssets = result.assets || [];
         setAdvancedSearchResults((prev) =>
@@ -850,6 +854,7 @@ export default function FolderAndAssetScreen({ route }: Props) {
       projectId,
       selectedRawDataFilters,
       debouncedSearchQuery,
+      searchByValTechId,
       filter,
       downloadedOffline,
       isOnline,
@@ -2207,6 +2212,10 @@ export default function FolderAndAssetScreen({ route }: Props) {
     if (!query) return filtered;
 
     return filtered.filter((asset) => {
+      if (searchByValTechId) {
+        return rawDataValueMatches(asset.val_tech_id, query);
+      }
+
       const name = String(asset.name ?? "").toLowerCase();
       const code = String(asset.code ?? "").toLowerCase();
 
@@ -2216,7 +2225,7 @@ export default function FolderAndAssetScreen({ route }: Props) {
         rawDataValueMatches(asset.rawData, query)
       );
     });
-  }, [assets, filter, searchQuery]);
+  }, [assets, filter, searchQuery, searchByValTechId]);
 
   const saveAndEditNextAsset = async (
     draft: AssetDraft,
@@ -2960,16 +2969,21 @@ export default function FolderAndAssetScreen({ route }: Props) {
                 value={searchQuery}
                 onChangeText={setSearchQuery}
                 placeholder={
-                  selectedRawDataFilters.length > 0
-                    ? t("folderAssetScreen.search.placeholderWithKey", {
-                        key: selectedRawDataFilters
-                          .map((filter) => `${filter.key}: ${filter.value}`)
-                          .join(", "),
-                      })
-                    : t("folderAssetScreen.search.placeholderAll")
+                  searchByValTechId
+                    ? t("folderAssetScreen.search.placeholderValTechId")
+                    : selectedRawDataFilters.length > 0
+                      ? t("folderAssetScreen.search.placeholderWithKey", {
+                          key: selectedRawDataFilters
+                            .map((filter) => `${filter.key}: ${filter.value}`)
+                            .join(", "),
+                        })
+                      : t("folderAssetScreen.search.placeholderAll")
                 }
                 placeholderTextColor="#767B91"
-                style={styles.advancedSearchInput}
+                style={[
+                  styles.advancedSearchInput,
+                  !!searchQuery.trim() && { paddingRight: 70 },
+                ]}
               />
 
               {!!searchQuery.trim() && (
@@ -2985,6 +2999,29 @@ export default function FolderAndAssetScreen({ route }: Props) {
                   <Ionicons name="close-circle" size={18} color={MUTED} />
                 </TouchableOpacity>
               )}
+
+              <TouchableOpacity
+                style={[
+                  styles.searchIdToggle,
+                  searchByValTechId && styles.searchIdToggleActive,
+                ]}
+                onPress={() => setSearchByValTechId((prev) => !prev)}
+                activeOpacity={0.8}
+                accessibilityRole="switch"
+                accessibilityState={{ checked: searchByValTechId }}
+                accessibilityLabel={t(
+                  "folderAssetScreen.search.placeholderValTechId",
+                )}
+              >
+                <Text
+                  style={[
+                    styles.searchIdToggleText,
+                    searchByValTechId && { color: "#fff" },
+                  ]}
+                >
+                  ID
+                </Text>
+              </TouchableOpacity>
             </View>
 
             <TouchableOpacity
@@ -4854,12 +4891,25 @@ const styles = StyleSheet.create({
   },
   searchClearBtn: {
     position: "absolute",
-    right: 10,
+    right: 46,
     top: 0,
     bottom: 0,
     justifyContent: "center",
     alignItems: "center",
   },
+  searchIdToggle: {
+    position: "absolute",
+    right: 8,
+    top: 8,
+    width: 30,
+    height: 28,
+    borderRadius: 8,
+    backgroundColor: SOFT,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  searchIdToggleActive: { backgroundColor: TEXT },
+  searchIdToggleText: { color: TEXT, fontSize: 12, fontWeight: "800" },
   advancedSearchInput: {
     height: 44,
     borderRadius: 14,
@@ -4868,7 +4918,7 @@ const styles = StyleSheet.create({
     borderColor: BORDER,
     color: TEXT,
     paddingLeft: 14,
-    paddingRight: 38,
+    paddingRight: 44,
     fontSize: 14,
   },
 
