@@ -99,6 +99,7 @@
     "search": {
       "placeholderWithKey": "ابحث في {{key}}",
       "placeholderAll": "ابحث في جميع القيم",
+      "placeholderValTechId": "ابحث بمعرّف Value Tech",
       "fieldPickerLabel": "الكل"
     },
     "fieldModal": {
