@@ -32,7 +32,6 @@ export async function clearConnectivityStorage(): Promise<void> {
   try {
     await AsyncStorage.removeMany([STORAGE_KEY, PROJECT_WORK_MODES_KEY]);
 
-   
     setRuntimeManualOfflineMode(false);
 
     console.log("✅ Connectivity settings cleared");
@@ -58,15 +57,12 @@ type ConnectivityContextValue = {
   refreshPendingCount: () => Promise<number>;
   syncNow: () => Promise<void>;
 
- 
   getProjectWorkMode: (projectId: string) => ProjectWorkMode | null;
-
 
   setProjectWorkMode: (
     projectId: string,
     mode: ProjectWorkMode,
   ) => Promise<void>;
-
 
   clearProjectWorkMode: (projectId: string) => Promise<void>;
 };
@@ -95,7 +91,6 @@ export function ConnectivityProvider({ children }: PropsWithChildren) {
   const [projectWorkModes, setProjectWorkModes] = useState<ProjectWorkModeMap>(
     {},
   );
-
 
   const projectWorkModesRef = useRef<ProjectWorkModeMap>({});
 
@@ -166,7 +161,6 @@ export function ConnectivityProvider({ children }: PropsWithChildren) {
 
   const setManualOffline = useCallback(
     async (offline: boolean): Promise<void> => {
-
       setRuntimeManualOfflineMode(offline);
       setManualOfflineState(offline);
 
@@ -179,7 +173,6 @@ export function ConnectivityProvider({ children }: PropsWithChildren) {
       await refreshPendingCount();
 
       if (!offline) {
-
         await syncNow();
       }
     },
@@ -208,7 +201,6 @@ export function ConnectivityProvider({ children }: PropsWithChildren) {
         [projectId]: mode,
       };
 
-
       projectWorkModesRef.current = nextModes;
 
       if (mountedRef.current) {
@@ -223,7 +215,6 @@ export function ConnectivityProvider({ children }: PropsWithChildren) {
       } catch (error) {
         console.warn("Could not save project work mode:", error);
       }
-
 
       await setManualOffline(mode === "offline");
     },

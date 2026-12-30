@@ -81,33 +81,33 @@ export default function SignupScreen() {
     }
   }
 
- async function handleVerifyOtp() {
-  clearMessages();
-  const e: typeof errors = {};
+  async function handleVerifyOtp() {
+    clearMessages();
+    const e: typeof errors = {};
 
-  if (!otp.trim()) e.otp = "OTP is required.";
-  else if (!/^\d{4}$/.test(otp.trim())) e.otp = "OTP must be 4 digits.";
+    if (!otp.trim()) e.otp = "OTP is required.";
+    else if (!/^\d{4}$/.test(otp.trim())) e.otp = "OTP must be 4 digits.";
 
-  setErrors(e);
-  if (Object.keys(e).length > 0) return;
+    setErrors(e);
+    if (Object.keys(e).length > 0) return;
 
-  setLoading(true);
+    setLoading(true);
 
-  try {
-    const res = await authApi.verifySignupOtp({
-      phone: phone.trim(),
-      otp: otp.trim(),
-    });
+    try {
+      const res = await authApi.verifySignupOtp({
+        phone: phone.trim(),
+        otp: otp.trim(),
+      });
 
-    setSetupToken(res.setupToken);
-    setSuccessMessage("Phone verified. Please set your password.");
-    setStep("password");
-  } catch (err) {
-    setGlobalError(getErrorMessage(err));
-  } finally {
-    setLoading(false);
+      setSetupToken(res.setupToken);
+      setSuccessMessage("Phone verified. Please set your password.");
+      setStep("password");
+    } catch (err) {
+      setGlobalError(getErrorMessage(err));
+    } finally {
+      setLoading(false);
+    }
   }
-}
 
   async function handleSetPassword() {
     clearMessages();
@@ -115,7 +115,8 @@ export default function SignupScreen() {
     const e: typeof errors = {};
 
     if (!password) e.password = "Password is required.";
-    else if (password.length < 6) e.password = "Password must be at least 6 characters.";
+    else if (password.length < 6)
+      e.password = "Password must be at least 6 characters.";
 
     if (!confirmPassword) e.confirmPassword = "Please confirm your password.";
     else if (confirmPassword !== password) {
@@ -134,7 +135,9 @@ export default function SignupScreen() {
         role: "Freelance Inspector",
       });
 
-      setSuccessMessage("Account created successfully. Complete your profile to work.");
+      setSuccessMessage(
+        "Account created successfully. Complete your profile to work.",
+      );
 
       setTimeout(() => {
         router.replace("/login");
@@ -150,15 +153,15 @@ export default function SignupScreen() {
     step === "phone"
       ? "Send OTP"
       : step === "otp"
-      ? "Verify OTP"
-      : "Create Account";
+        ? "Verify OTP"
+        : "Create Account";
 
   const handlePrimaryPress =
     step === "phone"
       ? handleSendOtp
       : step === "otp"
-      ? handleVerifyOtp
-      : handleSetPassword;
+        ? handleVerifyOtp
+        : handleSetPassword;
 
   return (
     <KeyboardAvoidingView
@@ -189,17 +192,25 @@ export default function SignupScreen() {
             {step === "phone"
               ? "Enter your Saudi phone number"
               : step === "otp"
-              ? "Enter the OTP sent to your phone"
-              : "Set your account password"}
+                ? "Enter the OTP sent to your phone"
+                : "Set your account password"}
           </Text>
         </View>
 
         <View style={styles.stepRow}>
           <View style={[styles.stepDot, styles.stepActive]} />
-          <View style={[styles.stepLine, step !== "phone" && styles.stepActive]} />
-          <View style={[styles.stepDot, step !== "phone" && styles.stepActive]} />
-          <View style={[styles.stepLine, step === "password" && styles.stepActive]} />
-          <View style={[styles.stepDot, step === "password" && styles.stepActive]} />
+          <View
+            style={[styles.stepLine, step !== "phone" && styles.stepActive]}
+          />
+          <View
+            style={[styles.stepDot, step !== "phone" && styles.stepActive]}
+          />
+          <View
+            style={[styles.stepLine, step === "password" && styles.stepActive]}
+          />
+          <View
+            style={[styles.stepDot, step === "password" && styles.stepActive]}
+          />
         </View>
 
         <View style={styles.form}>
@@ -233,7 +244,9 @@ export default function SignupScreen() {
                 keyboardType="phone-pad"
                 autoCapitalize="none"
               />
-              {errors.phone && <Text style={styles.errorText}>{errors.phone}</Text>}
+              {errors.phone && (
+                <Text style={styles.errorText}>{errors.phone}</Text>
+              )}
             </View>
           )}
 
@@ -246,7 +259,11 @@ export default function SignupScreen() {
               <View style={styles.fieldGroup}>
                 <Text style={styles.label}>OTP Code</Text>
                 <TextInput
-                  style={[styles.input, styles.otpInput, errors.otp && styles.inputError]}
+                  style={[
+                    styles.input,
+                    styles.otpInput,
+                    errors.otp && styles.inputError,
+                  ]}
                   placeholder="123456"
                   placeholderTextColor="#555"
                   value={otp}
@@ -260,7 +277,9 @@ export default function SignupScreen() {
                   keyboardType="number-pad"
                   maxLength={6}
                 />
-                {errors.otp && <Text style={styles.errorText}>{errors.otp}</Text>}
+                {errors.otp && (
+                  <Text style={styles.errorText}>{errors.otp}</Text>
+                )}
               </View>
 
               <TouchableOpacity
@@ -276,12 +295,19 @@ export default function SignupScreen() {
           {step === "password" && (
             <>
               <View style={styles.infoBox}>
-                <Text style={styles.infoText}>Complete your profile to work after login.</Text>
+                <Text style={styles.infoText}>
+                  Complete your profile to work after login.
+                </Text>
               </View>
 
               <View style={styles.fieldGroup}>
                 <Text style={styles.label}>Password</Text>
-                <View style={[styles.inputRow, errors.password && styles.inputError]}>
+                <View
+                  style={[
+                    styles.inputRow,
+                    errors.password && styles.inputError,
+                  ]}
+                >
                   <TextInput
                     style={styles.inputInner}
                     placeholder="Min. 6 characters"
@@ -301,7 +327,9 @@ export default function SignupScreen() {
                     onPress={() => setShowPassword((v) => !v)}
                     style={styles.eyeBtn}
                   >
-                    <Text style={styles.eyeIcon}>{showPassword ? "🙈" : "👁️"}</Text>
+                    <Text style={styles.eyeIcon}>
+                      {showPassword ? "🙈" : "👁️"}
+                    </Text>
                   </TouchableOpacity>
                 </View>
                 {errors.password && (
@@ -326,7 +354,10 @@ export default function SignupScreen() {
                       setConfirmPassword(t);
                       clearMessages();
                       if (errors.confirmPassword) {
-                        setErrors((e) => ({ ...e, confirmPassword: undefined }));
+                        setErrors((e) => ({
+                          ...e,
+                          confirmPassword: undefined,
+                        }));
                       }
                     }}
                     secureTextEntry={!showConfirm}
@@ -336,7 +367,9 @@ export default function SignupScreen() {
                     onPress={() => setShowConfirm((v) => !v)}
                     style={styles.eyeBtn}
                   >
-                    <Text style={styles.eyeIcon}>{showConfirm ? "🙈" : "👁️"}</Text>
+                    <Text style={styles.eyeIcon}>
+                      {showConfirm ? "🙈" : "👁️"}
+                    </Text>
                   </TouchableOpacity>
                 </View>
                 {errors.confirmPassword && (
@@ -370,7 +403,9 @@ export default function SignupScreen() {
             style={styles.loginLink}
             onPress={() => router.push("/privacy-policy")}
           >
-            <Text style={[styles.loginText, { textDecorationLine: "underline" }]}>
+            <Text
+              style={[styles.loginText, { textDecorationLine: "underline" }]}
+            >
               Privacy Policy
             </Text>
           </TouchableOpacity>
@@ -489,11 +524,11 @@ const styles = StyleSheet.create({
   eyeIcon: { fontSize: 18, color: MUTED },
 
   inputError: { borderColor: "#FF453A" },
-  errorText: { 
-    fontSize: 12, 
-    color: "#FF453A", 
-    marginTop: 5, 
-    marginLeft: 2 
+  errorText: {
+    fontSize: 12,
+    color: "#FF453A",
+    marginTop: 5,
+    marginLeft: 2,
   },
 
   errorBanner: {

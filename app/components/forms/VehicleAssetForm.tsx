@@ -359,19 +359,16 @@ export default function VehicleAssetForm({
                 },
               ]}
               onPress={() => {
-             
                 if (!isOtherSlot && imageUri) {
                   setSelectedImageUri(imageUri);
                   return;
                 }
 
-       
                 if (isOtherSlot && otherPhotos.length > 0) {
                   setOtherPhotosOpen(true);
                   return;
                 }
 
-               
                 openVehiclePhotoCamera(slot.key);
               }}
               activeOpacity={0.85}

@@ -113,8 +113,10 @@ function AppHeaderComponent({
 }: AppHeaderProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const { manualOffline, hasInternet, isSyncing, setManualOffline } = useConnectivity();
-  const [changingConnectivityMode, setChangingConnectivityMode] = useState(false);
+  const { manualOffline, hasInternet, isSyncing, setManualOffline } =
+    useConnectivity();
+  const [changingConnectivityMode, setChangingConnectivityMode] =
+    useState(false);
   const [isRTL, setIsRTL] = useState(i18n.language === "ar");
   const [menuVisible, setMenuVisible] = useState(false);
   const openMenu = useCallback(() => setMenuVisible(true), []);
@@ -359,7 +361,8 @@ function AppHeaderComponent({
           </View>
 
           <Text style={styles.version}>
-            v{Application.nativeApplicationVersion} ({Application.nativeBuildVersion})
+            v{Application.nativeApplicationVersion} (
+            {Application.nativeBuildVersion})
           </Text>
         </View>
 

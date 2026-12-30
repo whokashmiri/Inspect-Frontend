@@ -34,7 +34,7 @@ const DEFAULT_OPTIONS: Required<ProcessOptions> = {
 
 export async function processOfflineScanFromImage(
   imageUri: string,
-  options?: ProcessOptions
+  options?: ProcessOptions,
 ): Promise<string> {
   const result = await processOfflineScanDetailed(imageUri, options);
   return result.text;
@@ -46,7 +46,7 @@ function normalizeForCompare(value: string): string {
 
 export async function processOfflineScanDetailed(
   imageUri: string,
-  options?: ProcessOptions
+  options?: ProcessOptions,
 ): Promise<OfflineScanResult> {
   const config = { ...DEFAULT_OPTIONS, ...options };
 
@@ -69,7 +69,7 @@ export async function processOfflineScanDetailed(
       ? dedupeStrings(
           (barcodeResult.value || [])
             .map((item: any) => String(item?.value || "").trim())
-            .filter(Boolean)
+            .filter(Boolean),
         )
       : [];
 
@@ -77,7 +77,7 @@ export async function processOfflineScanDetailed(
     ? extractOdometerCandidates(
         rawText,
         config.minOdometerDigits,
-        config.maxOdometerDigits
+        config.maxOdometerDigits,
       )
     : [];
 
@@ -131,7 +131,10 @@ function buildOutputText(params: {
   }
 
   if (mode === "receiptTotal") {
-    return totals.map((t) => `Total: ${t}`).join("\n").trim();
+    return totals
+      .map((t) => `Total: ${t}`)
+      .join("\n")
+      .trim();
   }
 
   // AUTO MODE
@@ -159,7 +162,9 @@ function buildOutputText(params: {
     cleanRawText.length >= 20 || cleanRawText.split(/\s+/).length >= 4;
 
   if (structuredText && hasMeaningfulRawText) {
-    if (normalizeForCompare(cleanRawText) === normalizeForCompare(structuredText)) {
+    if (
+      normalizeForCompare(cleanRawText) === normalizeForCompare(structuredText)
+    ) {
       return structuredText;
     }
 
@@ -191,7 +196,7 @@ export function normalizeOcrText(input: string): string {
 export function extractOdometerCandidates(
   rawText: string,
   minDigits = 4,
-  maxDigits = 7
+  maxDigits = 7,
 ): string[] {
   const text = normalizeOcrText(rawText);
 

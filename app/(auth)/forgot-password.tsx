@@ -33,25 +33,25 @@ export default function ForgotPasswordScreen() {
   const [loading, setLoading] = useState(false);
 
   const [snackbar, setSnackbar] = useState<{
-  visible: boolean;
-  type: "success" | "error" | "info";
-  message: string;
-}>({
-  visible: false,
-  type: "info",
-  message: "",
-});
+    visible: boolean;
+    type: "success" | "error" | "info";
+    message: string;
+  }>({
+    visible: false,
+    type: "info",
+    message: "",
+  });
 
-function showSnackbar(
-  message: string,
-  type: "success" | "error" | "info" = "info"
-) {
-  setSnackbar({ visible: true, type, message });
+  function showSnackbar(
+    message: string,
+    type: "success" | "error" | "info" = "info",
+  ) {
+    setSnackbar({ visible: true, type, message });
 
-  setTimeout(() => {
-    setSnackbar((prev) => ({ ...prev, visible: false }));
-  }, 2500);
-}
+    setTimeout(() => {
+      setSnackbar((prev) => ({ ...prev, visible: false }));
+    }, 2500);
+  }
 
   async function handleSendOtp() {
     if (!phone.trim()) {
@@ -68,11 +68,11 @@ function showSnackbar(
 
       setPhone(res.phone || phone.trim());
       setStep("otp");
-showSnackbar("OTP sent. Please check your phone.", "success");
+      showSnackbar("OTP sent. Please check your phone.", "success");
     } catch (err) {
       showSnackbar(
         err instanceof ApiError ? err.message : "Something went wrong",
-        "error"
+        "error",
       );
     } finally {
       setLoading(false);
@@ -103,7 +103,7 @@ showSnackbar("OTP sent. Please check your phone.", "success");
     } catch (err) {
       Alert.alert(
         "Failed",
-        err instanceof ApiError ? err.message : "Something went wrong"
+        err instanceof ApiError ? err.message : "Something went wrong",
       );
     } finally {
       setLoading(false);
@@ -112,12 +112,14 @@ showSnackbar("OTP sent. Please check your phone.", "success");
 
   async function handleResetPassword() {
     if (password.length < 6) {
-      Alert.alert("Invalid Password", "Password must be at least 6 characters.");
+      Alert.alert(
+        "Invalid Password",
+        "Password must be at least 6 characters.",
+      );
       return;
     }
 
     if (password !== confirmPassword) {
-      
       showSnackbar("Passwords do not match.", "error");
       return;
     }
@@ -132,14 +134,13 @@ showSnackbar("OTP sent. Please check your phone.", "success");
 
       showSnackbar("Password updated. Please login.", "success");
 
-setTimeout(() => {
-  router.replace("/login");
-}, 900);
-     
+      setTimeout(() => {
+        router.replace("/login");
+      }, 900);
     } catch (err) {
       showSnackbar(
         err instanceof ApiError ? err.message : "Something went wrong",
-        "error"
+        "error",
       );
     } finally {
       setLoading(false);
@@ -221,9 +222,7 @@ setTimeout(() => {
                   placeholder="Enter 4-digit OTP"
                   placeholderTextColor="#555"
                   value={otp}
-                  onChangeText={(v) =>
-                    setOtp(v.replace(/\D/g, "").slice(0, 4))
-                  }
+                  onChangeText={(v) => setOtp(v.replace(/\D/g, "").slice(0, 4))}
                   keyboardType="number-pad"
                   maxLength={4}
                 />
@@ -308,18 +307,16 @@ setTimeout(() => {
       </ScrollView>
 
       {snackbar.visible && (
-  <View
-    style={[
-      styles.snackbar,
-      snackbar.type === "success" && styles.snackbarSuccess,
-      snackbar.type === "error" && styles.snackbarError,
-    ]}
-  >
-    <Text style={styles.snackbarText}>{snackbar.message}</Text>
-  </View>
-)}
-    
-    
+        <View
+          style={[
+            styles.snackbar,
+            snackbar.type === "success" && styles.snackbarSuccess,
+            snackbar.type === "error" && styles.snackbarError,
+          ]}
+        >
+          <Text style={styles.snackbarText}>{snackbar.message}</Text>
+        </View>
+      )}
     </KeyboardAvoidingView>
   );
 }
@@ -357,35 +354,35 @@ const styles = StyleSheet.create({
   },
 
   snackbar: {
-  position: "absolute",
-  left: 24,
-  right: 24,
-  bottom: 34,
-  backgroundColor: ACC,
-  borderRadius: 14,
-  paddingVertical: 14,
-  paddingHorizontal: 16,
-  shadowColor: "#000",
-  shadowOpacity: 0.12,
-  shadowRadius: 10,
-  shadowOffset: { width: 0, height: 4 },
-  elevation: 6,
-},
+    position: "absolute",
+    left: 24,
+    right: 24,
+    bottom: 34,
+    backgroundColor: ACC,
+    borderRadius: 14,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    shadowColor: "#000",
+    shadowOpacity: 0.12,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 6,
+  },
 
-snackbarSuccess: {
-  backgroundColor: "#1F7A4D",
-},
+  snackbarSuccess: {
+    backgroundColor: "#1F7A4D",
+  },
 
-snackbarError: {
-  backgroundColor: "#B3261E",
-},
+  snackbarError: {
+    backgroundColor: "#B3261E",
+  },
 
-snackbarText: {
-  color: "#fff",
-  fontSize: 14,
-  fontWeight: "700",
-  textAlign: "center",
-},
+  snackbarText: {
+    color: "#fff",
+    fontSize: 14,
+    fontWeight: "700",
+    textAlign: "center",
+  },
 
   header: {
     alignItems: "center",

@@ -85,10 +85,19 @@ export default function ForceUpdateGate({ children }: { children: ReactNode }) {
         }}
       >
         <View style={styles.container}>
-          <Image source={require("../../assets/Logo.png")} style={styles.logo} resizeMode="contain" />
+          <Image
+            source={require("../../assets/Logo.png")}
+            style={styles.logo}
+            resizeMode="contain"
+          />
           <Text style={styles.title}>{t("forceUpdate.title")}</Text>
           <Text style={styles.message}>{t("forceUpdate.message")}</Text>
-          <TouchableOpacity style={styles.button} onPress={startUpdate} disabled={starting} activeOpacity={0.8}>
+          <TouchableOpacity
+            style={styles.button}
+            onPress={startUpdate}
+            disabled={starting}
+            activeOpacity={0.8}
+          >
             {starting ? (
               <ActivityIndicator color="#0c0c0c" />
             ) : (

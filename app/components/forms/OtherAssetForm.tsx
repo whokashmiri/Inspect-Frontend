@@ -1349,7 +1349,6 @@ export default function OtherAssetForm({
         </TouchableWithoutFeedback>
       </Modal>
 
-
       <Modal
         visible={Boolean(selectedImageUri)}
         transparent={false}

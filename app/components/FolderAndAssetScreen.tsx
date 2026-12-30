@@ -1499,10 +1499,9 @@ export default function FolderAndAssetScreen({ route }: Props) {
       condition: normalizeConditionValue(draft.condition),
 
       assetType: normalizedAssetType,
-      inspectionType:
-        ((draft as any).inspectionType === "quick" ? "quick" : "detailed") as
-          | "quick"
-          | "detailed",
+      inspectionType: ((draft as any).inspectionType === "quick"
+        ? "quick"
+        : "detailed") as "quick" | "detailed",
 
       brand: isVehicle ? draft.brand || null : null,
       model: isVehicle ? draft.model || null : null,
@@ -1605,10 +1604,9 @@ export default function FolderAndAssetScreen({ route }: Props) {
         condition,
         code: draft.code || null,
         assetType: normalizedAssetType,
-        inspectionType:
-          ((draft as any).inspectionType === "quick" ? "quick" : "detailed") as
-            | "quick"
-            | "detailed",
+        inspectionType: ((draft as any).inspectionType === "quick"
+          ? "quick"
+          : "detailed") as "quick" | "detailed",
 
         categoryId: isVehicle ? null : (draft.categoryId ?? null),
 
@@ -1649,10 +1647,9 @@ export default function FolderAndAssetScreen({ route }: Props) {
 
         condition,
         assetType: normalizedAssetType,
-        inspectionType:
-          ((draft as any).inspectionType === "quick" ? "quick" : "detailed") as
-            | "quick"
-            | "detailed",
+        inspectionType: ((draft as any).inspectionType === "quick"
+          ? "quick"
+          : "detailed") as "quick" | "detailed",
         categoryId: isVehicle ? null : (draft.categoryId ?? null),
 
         category: isVehicle ? null : (draft.category ?? null),
@@ -1897,10 +1894,9 @@ export default function FolderAndAssetScreen({ route }: Props) {
         code: draft.code || null,
 
         assetType: normalizedAssetType,
-        inspectionType:
-          ((draft as any).inspectionType === "quick" ? "quick" : "detailed") as
-            | "quick"
-            | "detailed",
+        inspectionType: ((draft as any).inspectionType === "quick"
+          ? "quick"
+          : "detailed") as "quick" | "detailed",
 
         categoryId: isVehicle ? null : (draft.categoryId ?? null),
 
@@ -1947,7 +1943,6 @@ export default function FolderAndAssetScreen({ route }: Props) {
       );
 
       await refreshPendingCount();
-
 
       if ("offline" in result) {
         const existingOfflineAsset = downloadedOffline
@@ -1998,10 +1993,9 @@ export default function FolderAndAssetScreen({ route }: Props) {
           code: draft.code ?? existingOfflineAsset.code ?? null,
 
           assetType: normalizedAssetType,
-          inspectionType:
-            ((draft as any).inspectionType === "quick" ? "quick" : "detailed") as
-              | "quick"
-              | "detailed",
+          inspectionType: ((draft as any).inspectionType === "quick"
+            ? "quick"
+            : "detailed") as "quick" | "detailed",
 
           brand: isVehicle ? draft.brand || null : null,
 
@@ -2022,18 +2016,15 @@ export default function FolderAndAssetScreen({ route }: Props) {
           voiceNotes: allVoiceNotes,
         };
 
-
         setAssets((prev) => [
           updatedOfflineAsset,
 
           ...prev.filter((asset) => asset.id !== targetAsset.id),
         ]);
 
-
         if (downloadedOffline) {
           await upsertOfflineAsset(updatedOfflineAsset);
         }
-
 
         if (context?.recentKey) {
           await finalizeRecentAsset({
@@ -2050,17 +2041,14 @@ export default function FolderAndAssetScreen({ route }: Props) {
 
         showSnackbar(result.message, "info");
 
-
         return;
       }
 
       const updatedOnlineAsset: AssetItem = {
         ...result.asset,
 
-
         updatedAt: result.asset.updatedAt || new Date().toISOString(),
       };
-
 
       setAssets((prev) => [
         updatedOnlineAsset,
@@ -2071,11 +2059,9 @@ export default function FolderAndAssetScreen({ route }: Props) {
         ),
       ]);
 
-
       if (downloadedOffline) {
         await upsertOfflineAsset(updatedOnlineAsset);
       }
-
 
       if (context?.recentKey) {
         await finalizeRecentAsset({
@@ -2091,7 +2077,6 @@ export default function FolderAndAssetScreen({ route }: Props) {
       await loadProjectConditions();
 
       showSnackbar(t("folderAssetScreen.snackbar.assetUpdated"), "success");
-
 
       await loadContents(currentFolderId, {
         showSkeleton: true,
@@ -2271,7 +2256,6 @@ export default function FolderAndAssetScreen({ route }: Props) {
         return;
       }
 
-
       const nextDraft = mapAssetToDraft(nextAsset);
 
       setCreateAssetInitialData({
@@ -2298,7 +2282,6 @@ export default function FolderAndAssetScreen({ route }: Props) {
       setCreateAssetRecentKey(null);
 
       setAutoOpenCameraForEdit(false);
-
 
       setPendingAssetSaveCount((count) => count + 1);
 

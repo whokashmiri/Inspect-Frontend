@@ -3,21 +3,15 @@ import { ExtractedScanResult } from "./scanTypes";
 
 const db = SQLite.openDatabaseSync("offline_scanner.db");
 
-
 export function clearAllScans(): void {
   try {
     initScannerDb();
 
-    db.runSync(
-      `DELETE FROM scans;`,
-    );
+    db.runSync(`DELETE FROM scans;`);
 
     console.log("✅ Offline scanner history cleared");
   } catch (error) {
-    console.warn(
-      "[ScannerDB] Failed to clear scans",
-      error,
-    );
+    console.warn("[ScannerDB] Failed to clear scans", error);
   }
 }
 export function initScannerDb() {
@@ -51,7 +45,7 @@ export function insertScan(scan: ExtractedScanResult) {
       scan.rawText ?? null,
       scan.imageUri ?? null,
       createdAt,
-    ]
+    ],
   );
   return { id, ...scan, createdAt };
 }
@@ -66,6 +60,6 @@ export function fetchScans() {
   return db.getAllSync(
     `SELECT id, type, value, rawText, imageUri, createdAt
      FROM scans
-     ORDER BY datetime(createdAt) DESC`
+     ORDER BY datetime(createdAt) DESC`,
   );
 }

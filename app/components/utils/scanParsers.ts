@@ -60,7 +60,7 @@ export function extractCarPlates(rawText: string): string[] {
 
 export function buildResultsFromRawText(
   rawText: string,
-  imageUri?: string | null
+  imageUri?: string | null,
 ): ExtractedScanResult[] {
   const text = normalizeText(rawText);
   const results: ExtractedScanResult[] = [];

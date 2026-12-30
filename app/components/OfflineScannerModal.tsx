@@ -50,7 +50,6 @@ export default function OfflineScannerModal({
   const { hasPermission, requestPermission } = useCameraPermission();
   const camera = useRef<Camera>(null);
   const { t } = useTranslation();
-  
 
   const [flash, setFlash] = useState<"off" | "on">("off");
   const [toggles, setToggles] = useState<ScanToggles>(defaultToggles);
@@ -58,7 +57,9 @@ export default function OfflineScannerModal({
   const [capturedImageUri, setCapturedImageUri] = useState<string | null>(null);
   const [hasLiveLockedResult, setHasLiveLockedResult] = useState(false);
 
-  const { isProcessing, processCapturedImage } = useOfflineOcrScanner({ toggles });
+  const { isProcessing, processCapturedImage } = useOfflineOcrScanner({
+    toggles,
+  });
 
   useEffect(() => {
     if (!hasPermission) requestPermission();
@@ -83,8 +84,11 @@ export default function OfflineScannerModal({
   });
 
   const selectedModes = useMemo(
-    () => Object.entries(toggles).filter(([, v]) => v).map(([k]) => k),
-    [toggles]
+    () =>
+      Object.entries(toggles)
+        .filter(([, v]) => v)
+        .map(([k]) => k),
+    [toggles],
   );
 
   const toggleMode = (key: ScanToggleKey) => {
@@ -96,10 +100,15 @@ export default function OfflineScannerModal({
 
   const captureAndProcess = async () => {
     if (!camera.current) return;
-    if (!toggles.barcode && !toggles.generalText && !toggles.numbersOnly && !toggles.carPlate) {
-     Alert.alert(
+    if (
+      !toggles.barcode &&
+      !toggles.generalText &&
+      !toggles.numbersOnly &&
+      !toggles.carPlate
+    ) {
+      Alert.alert(
         t("scanner.alerts.selectModeTitle"),
-        t("scanner.alerts.selectModeDesc")
+        t("scanner.alerts.selectModeDesc"),
       );
       return;
     }
@@ -118,20 +127,19 @@ export default function OfflineScannerModal({
       const ocrResults = await processCapturedImage(uri);
 
       if (!ocrResults.length) {
-       Alert.alert(
-      t("scanner.alerts.noTextTitle"),
-      t("scanner.alerts.noTextDesc")
-      );
+        Alert.alert(
+          t("scanner.alerts.noTextTitle"),
+          t("scanner.alerts.noTextDesc"),
+        );
         return;
       }
 
       setResults(ocrResults);
     } catch (error) {
-      
       Alert.alert(
         t("scanner.alerts.failedTitle"),
-        t("scanner.alerts.failedDesc")
-        );
+        t("scanner.alerts.failedDesc"),
+      );
     }
   };
 
@@ -139,7 +147,7 @@ export default function OfflineScannerModal({
     if (!results.length) {
       Alert.alert(
         t("scanner.alerts.noResultsTitle"),
-        t("scanner.alerts.noResultsDesc")
+        t("scanner.alerts.noResultsDesc"),
       );
       return;
     }
@@ -182,11 +190,14 @@ export default function OfflineScannerModal({
         />
 
         <View style={[styles.topBar, { paddingTop: insets.top + 8 }]}>
-          <TouchableOpacity style={styles.topBtn}  onPress={() => {
-          setFlash("off");
-          onClose();
-          }}>
-           <Text style={styles.topBtnText}>{t("scanner.close")}</Text>
+          <TouchableOpacity
+            style={styles.topBtn}
+            onPress={() => {
+              setFlash("off");
+              onClose();
+            }}
+          >
+            <Text style={styles.topBtnText}>{t("scanner.close")}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -194,17 +205,17 @@ export default function OfflineScannerModal({
             onPress={() => setFlash((p) => (p === "off" ? "on" : "off"))}
           >
             <Text style={styles.topBtnText}>
-            {t("scanner.flash")}: {t(`scanner.flash_${flash}`)}
+              {t("scanner.flash")}: {t(`scanner.flash_${flash}`)}
             </Text>
           </TouchableOpacity>
         </View>
 
         <View style={styles.panel}>
-         <Text style={styles.title}>{t("scanner.title")}</Text>
+          <Text style={styles.title}>{t("scanner.title")}</Text>
 
           <View style={styles.toggleWrap}>
             <ToggleChip
-               label={t("scanner.modes.barcode")}
+              label={t("scanner.modes.barcode")}
               active={toggles.barcode}
               onPress={() => toggleMode("barcode")}
             />
@@ -214,50 +225,59 @@ export default function OfflineScannerModal({
               onPress={() => toggleMode("generalText")}
             />
             <ToggleChip
-               label={t("scanner.modes.numbersOnly")}
+              label={t("scanner.modes.numbersOnly")}
               active={toggles.numbersOnly}
               onPress={() => toggleMode("numbersOnly")}
             />
             <ToggleChip
-                label={t("scanner.modes.carPlate")}
+              label={t("scanner.modes.carPlate")}
               active={toggles.carPlate}
               onPress={() => toggleMode("carPlate")}
             />
           </View>
 
           <Text style={styles.subText}>
-          {t("scanner.active")}:{" "}
-          {selectedModes.length
-            ? selectedModes.map((m) => t(`scanner.modes.${m}`)).join(", ")
-        : t("scanner.none")}
-        </Text>
+            {t("scanner.active")}:{" "}
+            {selectedModes.length
+              ? selectedModes.map((m) => t(`scanner.modes.${m}`)).join(", ")
+              : t("scanner.none")}
+          </Text>
 
           <View style={styles.resultBox}>
-            <Text style={styles.resultTitle}>{t("scanner.extractedResults")}</Text>
+            <Text style={styles.resultTitle}>
+              {t("scanner.extractedResults")}
+            </Text>
 
             {isProcessing ? (
               <View style={styles.loadingRow}>
                 <ActivityIndicator />
-                <Text style={styles.loadingText}> {t("scanner.processing")}</Text>
+                <Text style={styles.loadingText}>
+                  {" "}
+                  {t("scanner.processing")}
+                </Text>
               </View>
             ) : results.length ? (
               <ScrollView style={{ maxHeight: 160 }}>
                 {results.map((item, index) => (
-                  <View key={`${item.type}-${item.value}-${index}`} style={styles.resultItem}>
+                  <View
+                    key={`${item.type}-${item.value}-${index}`}
+                    style={styles.resultItem}
+                  >
                     <Text style={styles.resultType}>{item.type}</Text>
                     <Text style={styles.resultValue}>{item.value}</Text>
                   </View>
                 ))}
               </ScrollView>
             ) : (
-              <Text style={styles.emptyText}>
-                 {t("scanner.noResults")}
-              </Text>
+              <Text style={styles.emptyText}>{t("scanner.noResults")}</Text>
             )}
           </View>
 
           <View style={styles.bottomActions}>
-            <TouchableOpacity style={styles.captureBtn} onPress={captureAndProcess}>
+            <TouchableOpacity
+              style={styles.captureBtn}
+              onPress={captureAndProcess}
+            >
               <Text style={styles.captureBtnText}> {t("scanner.capture")}</Text>
             </TouchableOpacity>
 
@@ -285,7 +305,9 @@ function ToggleChip({
       onPress={onPress}
       style={[styles.chip, active && styles.chipActive]}
     >
-      <Text style={[styles.chipText, active && styles.chipTextActive]}>{label}</Text>
+      <Text style={[styles.chipText, active && styles.chipTextActive]}>
+        {label}
+      </Text>
     </TouchableOpacity>
   );
 }

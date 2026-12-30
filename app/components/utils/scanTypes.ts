@@ -4,12 +4,7 @@ export type ScanToggleKey =
   | "numbersOnly"
   | "carPlate";
 
-export type SavedScanType =
-  | "qr"
-  | "barcode"
-  | "text"
-  | "odometer"
-  | "plate";
+export type SavedScanType = "qr" | "barcode" | "text" | "odometer" | "plate";
 
 export interface ScanToggles {
   barcode: boolean;

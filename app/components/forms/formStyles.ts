@@ -13,15 +13,14 @@ export const formStyles = StyleSheet.create({
     gap: 8,
   },
 
-
   otherPreviewGrid: {
-  width: "100%",
-  flexDirection: "row",
-  flexWrap: "wrap",
-  alignItems: "flex-start",
-  justifyContent: "flex-start",
-  gap: 8,
-},
+    width: "100%",
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "flex-start",
+    justifyContent: "flex-start",
+    gap: 8,
+  },
   assetTypeQuantityRow: {
     flexDirection: "row",
     alignItems: "flex-start",
@@ -53,8 +52,6 @@ export const formStyles = StyleSheet.create({
     alignItems: "center",
     overflow: "visible",
   },
-
- 
 
   assetTypeInputChoose: {
     flex: 1,
@@ -95,7 +92,6 @@ export const formStyles = StyleSheet.create({
     borderColor: BORDER,
     borderRadius: 14,
     overflow: "hidden",
-  
   },
 
   quantityIconBtn: {
@@ -269,8 +265,6 @@ export const formStyles = StyleSheet.create({
     transform: Platform.OS === "android" ? [{ scale: 0.8 }] : undefined,
     marginLeft: Platform.OS === "android" ? -10 : 0,
     marginRight: Platform.OS === "android" ? -10 : 0,
-
-    
   },
 
   vehicleYearPickerItem: {
@@ -364,7 +358,6 @@ export const formStyles = StyleSheet.create({
     justifyContent: "center",
   },
 
-  
   helper: {
     color: MUTED,
     marginTop: 8,
@@ -372,102 +365,100 @@ export const formStyles = StyleSheet.create({
   },
 
   locationSearchRow: {
-  minHeight: 44,
-  flexDirection: "row",
-  alignItems: "center",
-  paddingHorizontal: 10,
-  gap: 7,
-  backgroundColor: "#F8F9FB",
-  borderBottomWidth: 1,
-  borderBottomColor: "#E1E5EE",
-},
+    minHeight: 44,
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 10,
+    gap: 7,
+    backgroundColor: "#F8F9FB",
+    borderBottomWidth: 1,
+    borderBottomColor: "#E1E5EE",
+  },
 
-locationSearchInput: {
-  flex: 1,
-  minHeight: 40,
-  paddingVertical: 0,
-  paddingHorizontal: 0,
-  color: "#2A324B",
-  fontSize: 12,
-  fontWeight: "600",
-},
+  locationSearchInput: {
+    flex: 1,
+    minHeight: 40,
+    paddingVertical: 0,
+    paddingHorizontal: 0,
+    color: "#2A324B",
+    fontSize: 12,
+    fontWeight: "600",
+  },
 
-locationSearchClearBtn: {
-  width: 30,
-  height: 30,
-  alignItems: "center",
-  justifyContent: "center",
-},
+  locationSearchClearBtn: {
+    width: 30,
+    height: 30,
+    alignItems: "center",
+    justifyContent: "center",
+  },
 
-locationDropdownScroll: {
-  maxHeight: 220,
-},
+  locationDropdownScroll: {
+    maxHeight: 220,
+  },
 
-locationEmptyRow: {
-  minHeight: 60,
-  flexDirection: "row",
-  alignItems: "center",
-  justifyContent: "center",
-  gap: 7,
-  paddingHorizontal: 12,
-},
+  locationEmptyRow: {
+    minHeight: 60,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 7,
+    paddingHorizontal: 12,
+  },
 
-locationEmptyText: {
-  color: "#767B91",
-  fontSize: 11,
-  fontWeight: "600",
-},
+  locationEmptyText: {
+    color: "#767B91",
+    fontSize: 11,
+    fontWeight: "600",
+  },
 
   vehiclePreviewGrid: {
-  flexDirection: "row",
-  flexWrap: "wrap",
-  gap: 6,
-  marginTop: 3,
-  marginBottom: 5,
-},
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 6,
+    marginTop: 3,
+    marginBottom: 5,
+  },
 
-vehiclePreviewItem: {
-  alignItems: "center",
-  justifyContent: "flex-start",
-},
+  vehiclePreviewItem: {
+    alignItems: "center",
+    justifyContent: "flex-start",
+  },
 
+  vehiclePreviewBox: {
+    width: "100%",
+    aspectRatio: 1,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: BORDER,
+    backgroundColor: SURFACE,
+    overflow: "hidden",
+    alignItems: "center",
+    justifyContent: "center",
+    position: "relative",
+  },
 
-vehiclePreviewBox: {
-  width: "100%",
-  aspectRatio: 1,
-  borderRadius: 10,
-  borderWidth: 1,
-  borderColor: BORDER,
-  backgroundColor: SURFACE,
-  overflow: "hidden",
-  alignItems: "center",
-  justifyContent: "center",
-  position: "relative",
-},
-
- previewImage: {
+  previewImage: {
     width: "100%",
     height: "100%",
   },
 
-
   previewImageLoading: {
-  opacity: 0.35,
-},
+    opacity: 0.35,
+  },
 
-imageLoaderOverlay: {
-  position: "absolute",
-  top: 0,
-  left: 0,
-  right: 0,
-  bottom: 0,
-  alignItems: "center",
-  justifyContent: "center",
-  backgroundColor: "rgba(42,50,75,0.35)",
-  zIndex: 5,
-},
+  imageLoaderOverlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(42,50,75,0.35)",
+    zIndex: 5,
+  },
 
- removeBadge: {
+  removeBadge: {
     position: "absolute",
     top: 4,
     right: 4,
@@ -480,35 +471,34 @@ imageLoaderOverlay: {
   },
 
   vehiclePlaceholderContent: {
-  flex: 1,
-  width: "100%",
-  alignItems: "center",
-  justifyContent: "center",
-  gap: 2,
-},
-vehiclePreviewLabel: {
-  marginTop: 3,
-  color: TEXT,
-  fontSize: 8,
-  fontWeight: "800",
-  textAlign: "center",
-},
+    flex: 1,
+    width: "100%",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 2,
+  },
+  vehiclePreviewLabel: {
+    marginTop: 3,
+    color: TEXT,
+    fontSize: 8,
+    fontWeight: "800",
+    textAlign: "center",
+  },
 
-
-addDetailsBtn: {
-  flexDirection: "row",
-  alignItems: "center",
-  alignSelf: "flex-start",
-  gap: 7,
-  marginTop: 4,
-  marginBottom: 10,
-  paddingHorizontal: 14,
-  paddingVertical: 8,
-  borderRadius: 999,
-  backgroundColor: "rgba(247,197,159,0.55)",
-  borderWidth: 1,
-  borderColor: SOFT,
-},
+  addDetailsBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
+    gap: 7,
+    marginTop: 4,
+    marginBottom: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 999,
+    backgroundColor: "rgba(247,197,159,0.55)",
+    borderWidth: 1,
+    borderColor: SOFT,
+  },
 
   secondaryText: {
     color: TEXT,
@@ -524,7 +514,7 @@ addDetailsBtn: {
     justifyContent: "center",
   },
 
-    secondaryBtn: {
+  secondaryBtn: {
     minHeight: 46,
     paddingHorizontal: 12,
     justifyContent: "center",
@@ -535,53 +525,46 @@ addDetailsBtn: {
   },
 
   addTypeModalCard: {
-  width: "100%",
-  maxWidth: 360,
-  backgroundColor: "#ffffff",
-  borderRadius: 18,
-  overflow: "hidden",
-  elevation: 20,
-  shadowColor: "#000",
-  shadowOpacity: 0.16,
-  shadowRadius: 16,
-  shadowOffset: { width: 0, height: 8 },
-  marginBottom:60,
-},
+    width: "100%",
+    maxWidth: 360,
+    backgroundColor: "#ffffff",
+    borderRadius: 18,
+    overflow: "hidden",
+    elevation: 20,
+    shadowColor: "#000",
+    shadowOpacity: 0.16,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 8 },
+    marginBottom: 60,
+  },
 
-
- primaryText: {
+  primaryText: {
     color: "#ffffff",
     fontSize: 10,
     fontWeight: "500",
   },
 
-addDetailsText: {
-  color: TEXT,
-  fontSize: 12,
-  fontWeight: "800",
-},
+  addDetailsText: {
+    color: TEXT,
+    fontSize: 12,
+    fontWeight: "800",
+  },
 
-
- previewItem: {
+  previewItem: {
     borderRadius: 12,
     overflow: "hidden",
     backgroundColor: SURFACE,
     position: "relative",
   },
 
-  
   removeBadgeText: {
     color: "#ffffff",
     fontSize: 10,
     fontWeight: "700",
-  }
-,
+  },
+  // =========================================
 
-
-// =========================================
-
-
-countBadge: {
+  countBadge: {
     position: "absolute",
     top: 4,
     left: 4,
@@ -614,7 +597,7 @@ countBadge: {
     flexWrap: "wrap",
     gap: 10,
     // paddingVertical: 8,
-    padding:5
+    padding: 5,
   },
   addOtherTile: {
     borderRadius: 10,
@@ -630,57 +613,54 @@ countBadge: {
     color: ACC,
     fontWeight: "500",
   },
-//====================================================
-
-
+  //====================================================
 
   vehicleSearchWrap: {
-  flexDirection: "row",
-  alignItems: "center",
-  marginHorizontal: 14,
-  marginBottom: 10,
-  paddingHorizontal: 12,
-  minHeight: 42,
-  borderWidth: 1,
-  borderColor: "#C7CCDB",
-  borderRadius: 10,
-  backgroundColor: "#F8F9FC",
-},
+    flexDirection: "row",
+    alignItems: "center",
+    marginHorizontal: 14,
+    marginBottom: 10,
+    paddingHorizontal: 12,
+    minHeight: 42,
+    borderWidth: 1,
+    borderColor: "#C7CCDB",
+    borderRadius: 10,
+    backgroundColor: "#F8F9FC",
+  },
 
-vehicleSearchInput: {
-  flex: 1,
-  minHeight: 40,
-  marginLeft: 8,
-  paddingVertical: 8,
-  color: "#2A324B",
-  fontSize: 14,
-  textAlign: "left",
-},
+  vehicleSearchInput: {
+    flex: 1,
+    minHeight: 40,
+    marginLeft: 8,
+    paddingVertical: 8,
+    color: "#2A324B",
+    fontSize: 14,
+    textAlign: "left",
+  },
 
-vehicleSearchClearBtn: {
-  padding: 4,
-  marginLeft: 4,
-},
+  vehicleSearchClearBtn: {
+    padding: 4,
+    marginLeft: 4,
+  },
 
-vehicleSearchEmpty: {
-  alignItems: "center",
-  justifyContent: "center",
-  paddingHorizontal: 24,
-  paddingVertical: 36,
-},
+  vehicleSearchEmpty: {
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 24,
+    paddingVertical: 36,
+  },
 
-vehicleSearchEmptyTitle: {
-  marginTop: 10,
-  color: "#2A324B",
-  fontSize: 15,
-  fontWeight: "600",
-},
+  vehicleSearchEmptyTitle: {
+    marginTop: 10,
+    color: "#2A324B",
+    fontSize: 15,
+    fontWeight: "600",
+  },
 
-vehicleSearchEmptyText: {
-  marginTop: 4,
-  color: "#767B91",
-  fontSize: 12,
-  textAlign: "center",
-},
-
+  vehicleSearchEmptyText: {
+    marginTop: 4,
+    color: "#767B91",
+    fontSize: 12,
+    textAlign: "center",
+  },
 });

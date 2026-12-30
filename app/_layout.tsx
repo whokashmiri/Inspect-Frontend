@@ -13,19 +13,19 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={styles.root}>
       <ForceUpdateGate>
-      <ConnectivityProvider>
-        <AuthProvider>
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              animation: "slide_from_right",
-              contentStyle: {
-                backgroundColor: "#0c0c0c",
-              },
-            }}
-          />
-        </AuthProvider>
-      </ConnectivityProvider>
+        <ConnectivityProvider>
+          <AuthProvider>
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                animation: "slide_from_right",
+                contentStyle: {
+                  backgroundColor: "#0c0c0c",
+                },
+              }}
+            />
+          </AuthProvider>
+        </ConnectivityProvider>
       </ForceUpdateGate>
     </GestureHandlerRootView>
   );

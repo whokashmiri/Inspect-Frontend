@@ -518,14 +518,13 @@ export default function AssetCameraModal({
     try {
       const media = [{ ...photo, mediaType: "photo" }];
 
-
       await Promise.resolve(onDone(media));
 
       setPhotos([]);
       setVideos([]);
     } catch (error) {
       console.log("[CAMERA] single-capture done failed:", error);
- 
+
       onClose();
     } finally {
       setIsCompleting(false);
@@ -573,7 +572,6 @@ export default function AssetCameraModal({
 
         return;
       }
-
 
       const result = await launchImageLibrary({
         mediaType:
@@ -1284,19 +1282,19 @@ const styles = StyleSheet.create({
   },
 
   recordingTimerBadge: {
-  position: "absolute",
-  top: Platform.OS === "android" ? 105 : 115,
-  alignSelf: "center",
-  flexDirection: "row",
-  alignItems: "center",
-  gap: 8,
-  paddingHorizontal: 14,
-  paddingVertical: 9,
-  borderRadius: 20,
-  backgroundColor: "rgba(0,0,0,0.75)",
-  zIndex: 30,
-  elevation: 10,
-},
+    position: "absolute",
+    top: Platform.OS === "android" ? 105 : 115,
+    alignSelf: "center",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    borderRadius: 20,
+    backgroundColor: "rgba(0,0,0,0.75)",
+    zIndex: 30,
+    elevation: 10,
+  },
 
   recordingDot: {
     width: 7,
